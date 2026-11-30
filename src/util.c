@@ -471,12 +471,8 @@ wscleanup(int f, int n)
 	struct line	*lp;
 	int	 dotline, doto, k, s;
 
-	if (curwp->w_markact && curwp->w_markp != NULL) {
-		undo_boundary_enable(FFRAND, 0);
-		s = regionlines(wsline);
-		undo_boundary_enable(FFRAND, 1);
-		return (s);
-	}
+	if (curwp->w_markact && curwp->w_markp != NULL)
+		return (regionlines(wsline));
 	dotline = curwp->w_dotline;
 	doto = curwp->w_doto;
 	undo_boundary_enable(FFRAND, 0);
@@ -627,11 +623,11 @@ indent(int f, int n)
 int
 setindent(int col)
 {
-	int	 s;
+	int	 bon, s;
 
-	undo_boundary_enable(FFRAND, 0);
+	bon = undo_boundary_enable(FFRAND, 0);
 	s = indent(FFARG, col);
-	undo_boundary_enable(FFRAND, 1);
+	undo_boundary_enable(FFRAND, bon);
 
 	return (s);
 }

@@ -205,6 +205,10 @@ undo_boundary_enable(int f, int n)
 	else
 		boundary_flag = !boundary_flag;
 
+	/* what was done with them off is one record, and ends here */
+	if (!bon)
+		undo_add_boundary(FFRAND, 1);
+
 	if (!(f & FFRAND))
 		ewprintf("Undo boundaries %sabled",
 		    boundary_flag ? "en" : "dis");

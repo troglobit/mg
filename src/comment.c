@@ -180,9 +180,7 @@ overregion(int (*fn)(int, int))
 {
 	int	 s;
 
-	undo_boundary_enable(FFRAND, 0);
 	s = regionlines(fn);
-	undo_boundary_enable(FFRAND, 1);
 	curwp->w_rflag |= WFFULL;
 	return (s);
 }

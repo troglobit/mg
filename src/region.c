@@ -620,13 +620,14 @@ regionlines(int (*fn)(int, int))
 {
 	struct regionpos	 pos;
 	struct region	 r;
-	int	 n, s;
+	int	 bon, n, s;
 
 	if (curwp->w_markp == NULL) {
 		dobeep();
 		ewprintf("No mark set in this window");
 		return (FALSE);
 	}
+	bon = undo_boundary_enable(FFRAND, 0);
 	savepos(&pos);
 	n = linesregion(&r);
 	curwp->w_dotp = r.r_linep;
@@ -637,6 +638,7 @@ regionlines(int (*fn)(int, int))
 		(void)gotobol(FFRAND, 1);
 	}
 	restorepos(&pos);
+	undo_boundary_enable(FFRAND, bon);
 	return (s);
 }
 
@@ -685,7 +687,7 @@ rigid(int delta, int tab)
 {
 	struct region	 r;
 	struct line	*lp;
-	int	 i, n, s, bon, col, min = INT_MAX, w = curbp->b_tabw;
+	int	 i, n, s, col, min = INT_MAX, w = curbp->b_tabw;
 	int	 di, mi;
 
 	rigid_delta = 0;
@@ -708,9 +710,7 @@ rigid(int delta, int tab)
 
 	(void)lineindent(curwp->w_dotp, &di);
 	(void)lineindent(curwp->w_markp, &mi);
-	bon = undo_boundary_enable(FFRAND, 0);
 	s = regionlines(rigid_shift);
-	undo_boundary_enable(FFRAND, bon);
 	/* regionlines() kept the offsets, which the indentation moved */
 	curwp->w_doto = rigid_off(curwp->w_dotp, curwp->w_doto, di);
 	curwp->w_marko = rigid_off(curwp->w_markp, curwp->w_marko, mi);

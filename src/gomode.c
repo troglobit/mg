@@ -210,13 +210,16 @@ go_verbatim(int o)
 static int
 go_brace(int f, int n)
 {
+	int	 bon, s;
+
 	if (n < 0)
 		return (FALSE);
-	if (showmatch(FFRAND, 1) == FALSE)
-		return (FALSE);
-	if (go_verbatim(curwp->w_doto - 1))
-		return (TRUE);
-	return (go_indent(FFRAND, n));
+	bon = undo_boundary_enable(FFRAND, 0);
+	if ((s = showmatch(FFRAND, 1)) != FALSE &&
+	    !go_verbatim(curwp->w_doto - 1))
+		s = go_indent(FFRAND, n);
+	undo_boundary_enable(FFRAND, bon);
+	return (s);
 }
 
 /*
@@ -226,16 +229,19 @@ go_brace(int f, int n)
 static int
 go_colon(int f, int n)
 {
-	int	 i;
+	int	 bon, i, s;
 
 	if (n < 0)
 		return (FALSE);
-	if (selfinsert(FFRAND, n) == FALSE)
-		return (FALSE);
-	lineindent(curwp->w_dotp, &i);
-	if (!go_case(curwp->w_dotp, i) || go_verbatim(curwp->w_doto - 1))
-		return (TRUE);
-	return (go_indent(FFRAND, 1));
+	bon = undo_boundary_enable(FFRAND, 0);
+	if ((s = selfinsert(FFRAND, n)) != FALSE) {
+		lineindent(curwp->w_dotp, &i);
+		if (go_case(curwp->w_dotp, i) &&
+		    !go_verbatim(curwp->w_doto - 1))
+			s = go_indent(FFRAND, 1);
+	}
+	undo_boundary_enable(FFRAND, bon);
+	return (s);
 }
 
 /*
@@ -245,14 +251,18 @@ go_colon(int f, int n)
 static int
 go_lfindent(int f, int n)
 {
+	int	 bon, s;
+
 	if (n < 0)
 		return (FALSE);
 	if (syn_class(curbp, curwp->w_dotp, curwp->w_doto) == SYN_STRING)
 		return (enewline(FFRAND, n));
+	bon = undo_boundary_enable(FFRAND, 0);
 	deltrailwhite(FFRAND, 1);
-	if (enewline(FFRAND, 1) == FALSE)
-		return (FALSE);
-	return (go_indent(FFRAND, n));
+	if ((s = enewline(FFRAND, 1)) != FALSE)
+		s = go_indent(FFRAND, n);
+	undo_boundary_enable(FFRAND, bon);
+	return (s);
 }
 
 /*

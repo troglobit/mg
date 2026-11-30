@@ -12,6 +12,10 @@ All relevant changes to the project are documented in this file.
   in libc
 - Fix #58: `shell-command`, `shell-command-on-region` and
   `dired-shell-command` ran in the directory mg was started in
+- Undo: RET, `}` and `:` in `c-mode` and `go-mode` took two undos, one
+  for the indentation, and TAB on a region one for each line
+- Undo: text typed after a RET that indents was undone together with
+  the newline
 
 
 [v4.7][] - 2026-11-11

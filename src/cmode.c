@@ -125,11 +125,15 @@ cmode(int f, int n)
 int
 cc_char(int f, int n)
 {
+	int	 bon, s;
+
 	if (n < 0)
 		return (FALSE);
-	if (selfinsert(FFRAND, n) == FALSE)
-		return (FALSE);
-	return (cc_indent(FFRAND, n));
+	bon = undo_boundary_enable(FFRAND, 0);
+	if ((s = selfinsert(FFRAND, n)) != FALSE)
+		s = cc_indent(FFRAND, n);
+	undo_boundary_enable(FFRAND, bon);
+	return (s);
 }
 
 /*
@@ -138,11 +142,15 @@ cc_char(int f, int n)
 int
 cc_brace(int f, int n)
 {
+	int	 bon, s;
+
 	if (n < 0)
 		return (FALSE);
-	if (showmatch(FFRAND, 1) == FALSE)
-		return (FALSE);
-	return (cc_indent(FFRAND, n));
+	bon = undo_boundary_enable(FFRAND, 0);
+	if ((s = showmatch(FFRAND, 1)) != FALSE)
+		s = cc_indent(FFRAND, n);
+	undo_boundary_enable(FFRAND, bon);
+	return (s);
 }
 
 
@@ -178,12 +186,12 @@ cc_indent(int f, int n)
 	int pi, mi;			/* Previous indents (mi is ignored) */
 	int ci;				/* current indent */
 	struct line *lp;
-	int ret;
+	int bon, ret;
 
 	if (n < 0)
 		return (FALSE);
 
-	undo_boundary_enable(FFRAND, 0);
+	bon = undo_boundary_enable(FFRAND, 0);
 	if (cc_strip_trailp)
 		deltrailwhite(FFRAND, 1);
 
@@ -206,7 +214,7 @@ cc_indent(int f, int n)
 	else
 		ret = indent(FFOTHARG, pi + ci);
 
-	undo_boundary_enable(FFRAND, 1);
+	undo_boundary_enable(FFRAND, bon);
 
 	return (ret);
 }
@@ -217,13 +225,17 @@ cc_indent(int f, int n)
 int
 cc_lfindent(int f, int n)
 {
+	int	 bon, s;
+
 	if (n < 0)
 		return (FALSE);
+	bon = undo_boundary_enable(FFRAND, 0);
 	if (cc_strip_trailp)
 		deltrailwhite(FFRAND, 1);
-	if (enewline(FFRAND, 1) == FALSE)
-		return (FALSE);
-	return (cc_indent(FFRAND, n));
+	if ((s = enewline(FFRAND, 1)) != FALSE)
+		s = cc_indent(FFRAND, n);
+	undo_boundary_enable(FFRAND, bon);
+	return (s);
 }
 
 /*
