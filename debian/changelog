@@ -1,3 +1,17 @@
+mg2a (4.8) unstable; urgency=medium
+
+  * New yang-mode for *.yang: highlighting, TAB, RET and } indent by
+    the braces, and M-q fills a description
+  * Fix build failure on NetBSD, shquote() clashed with the one in libc
+  * Fix shell-command, shell-command-on-region and dired-shell-command
+    running in the directory mg was started in
+  * Fix undo of RET, } and : in c-mode and go-mode, which took two
+    undos, and of TAB on a region, which took one for each line
+  * Fix undo of the text typed after a RET that indents, which took
+    the newline with it
+
+ -- Joachim Wiberg <troglobit@gmail.com>  Mon, 30 Nov 2026 10:00:00 +0100
+
 mg2a (4.7) unstable; urgency=medium
 
   * New go-mode: highlighting, indent, gofmt, and go build, vet, test
