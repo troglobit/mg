@@ -19,7 +19,6 @@
 #define MAXWORD 256
 
 static int	findpara(void);
-static int	blankline(const struct line *);
 static struct line *verbatimnear(struct line *, int, int *);
 static int 	do_gotoeop(int, int, int *);
 static int	listitem(const struct line *);
@@ -236,25 +235,14 @@ bufcols(const char *s, int len)
 int
 fillpara(int f, int n)
 {
-	int	 c;		/* current char during scan		*/
-	int	 wordlen;	/* length of current word		*/
-	int	 ccol;		/* position on line during fill, columns	*/
-	int	 i;		/* index during word copy		*/
-	int	 eopflag;	/* Are we at the End-Of-Paragraph?	*/
-	int	 firstflag;	/* first word? (needs no space)		*/
-	int	 newcols;	/* tentative new line width, columns	*/
-	int	 eolflag;	/* was at end of line			*/
 	int	 retval;	/* return value				*/
 	int	 bon;		/* undo boundaries were on?		*/
 	int	 preflen;	/* fill prefix length			*/
-	int	 quoted;	/* prefix is a block quote?		*/
-	int	 skipquote;	/* dropping a quote prefix?		*/
 	int	 startline;	/* its line number			*/
 	int	 nverb;		/* lines to the verbatim bound		*/
 	struct line	*startlp;	/* line dot started on		*/
 	struct line	*eopline;	/* pointer to line just past EOP	*/
 	struct line	*verblp;	/* verbatim line bounding the paragraph */
-	char	 wbuf[MAXWORD];	/* buffer for current word		*/
 	char	 pref[MAXWORD];	/* prefix for continuation lines	*/
 
 	if (n == 0)
@@ -301,6 +289,31 @@ fillpara(int f, int n)
 	while (inword() == 0 && forwchar(FFRAND, 1));
 
 	preflen = fillprefix(curwp->w_dotp, pref, sizeof(pref));
+	retval = fillto(eopline, pref, preflen);
+	undo_boundary_enable(FFRAND, bon);
+	return (retval);
+}
+
+/*
+ * Fill the text from dot to the end of the line before eopline,
+ * starting each new line with pref.  The caller sees to it that
+ * eopline is a line of the buffer, and to the undo boundaries.
+ */
+int
+fillto(struct line *eopline, const char *pref, int preflen)
+{
+	int	 c;		/* current char during scan		*/
+	int	 wordlen;	/* length of current word		*/
+	int	 ccol;		/* position on line during fill, columns	*/
+	int	 i;		/* index during word copy		*/
+	int	 eopflag;	/* Are we at the End-Of-Paragraph?	*/
+	int	 firstflag;	/* first word? (needs no space)		*/
+	int	 newcols;	/* tentative new line width, columns	*/
+	int	 eolflag;	/* was at end of line			*/
+	int	 quoted;	/* prefix is a block quote?		*/
+	int	 skipquote;	/* dropping a quote prefix?		*/
+	char	 wbuf[MAXWORD];	/* buffer for current word		*/
+
 	quoted = memchr(pref, '>', preflen) != NULL;
 	skipquote = 0;
 	ccol = bytecol(curwp->w_dotp, curwp->w_doto, curbp->b_tabw);
@@ -322,10 +335,8 @@ fillpara(int f, int n)
 			c = lgetc(curwp->w_dotp, curwp->w_doto);
 
 		/* and then delete it */
-		if (ldelete((RSIZE) 1, KNONE) == FALSE && !eopflag) {
-			retval = FALSE;
-			goto cleanup;
-		}
+		if (ldelete((RSIZE) 1, KNONE) == FALSE && !eopflag)
+			return (FALSE);
 
 		/* drop the quote prefix of a continuation line */
 		if (skipquote && !eolflag) {
@@ -404,10 +415,7 @@ fillpara(int f, int n)
 	 * beginning of the blank line.
 	 */
 	(void)backchar(FFRAND, 1);
-	retval = TRUE;
-cleanup:
-	undo_boundary_enable(FFRAND, bon);
-	return (retval);
+	return (TRUE);
 }
 
 /*
@@ -736,7 +744,7 @@ struct spos {
 	int		 line;
 };
 
-static int
+int
 blankline(const struct line *lp)
 {
 	int	 i;
