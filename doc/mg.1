@@ -2443,6 +2443,37 @@ Files named *.yml and *.yaml get the mode automatically, as do
 .Pa .clang-format
 and
 .Pa .yamllint .
+.It Ic yang-mode
+Toggle YANG mode, which selects the yang rules for syntax
+highlighting: comments, strings, the keyword of each statement, the
+name of a type, numbers, the words true and false, and the use of an
+extension, a keyword with a prefix.
+A word is a keyword only where a statement starts, so a leaf named
+.Ql type
+is not colored.
+Enabling it also sets the tab width to eight, which is what YANG
+counts a tab as, and turns on
+.Ic no-tab-mode .
+TAB indents the line two columns for each open brace around it, or
+every line in the region when the mark is active.
+An argument on the line after its keyword goes one level in, a
+string joined with
+.Ql +
+under the one before it, and the lines of a comment or a double
+quoted string under the first.
+In a region those lines instead move as far as the first one does,
+since the blanks that lead them past the quote are part of the
+string.
+A single quoted string is left as it is.
+RET indents the new line, and a closing brace moves its line out a
+level, except inside a string or a comment.
+M-q fills the paragraph around dot of a double quoted string, such
+as a description, from the quote on and with the lines under the
+first.
+A later paragraph of the string keeps the indentation of its first
+line.
+Outside a string nothing is filled.
+Files named *.yang get the mode automatically.
 .It Ic yank
 Yank text from kill-buffer.
 Unlike emacs, the

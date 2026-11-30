@@ -225,6 +225,7 @@ main(int argc, char **argv)
 		extern void cmakemode_init(void);
 		extern void mkmode_init(void);
 		extern void pymode_init(void);
+		extern void yangmode_init(void);
 		extern void autorevert_init(void);
 		extern void vc_init(void);
 		extern void project_init(void);
@@ -285,6 +286,9 @@ main(int argc, char **argv)
 #endif
 #ifdef MODE_PYTHON
 		pymode_init();
+#endif
+#ifdef MODE_YANG
+		yangmode_init();
 #endif
 	}
 

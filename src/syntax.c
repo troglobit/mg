@@ -176,6 +176,11 @@ static int	 yaml_parse(const struct line *, int, char *);
 #ifdef MODE_JSON
 static int	 json_parse(const struct line *, int, char *);
 #endif
+#ifdef MODE_YANG
+static int	 yang_parse(const struct line *, int, char *);
+
+#define YANG_ARG	(YANG_LEX + 1)	/* past the keyword of a statement */
+#endif
 #ifdef ENABLE_VC
 static int	 log_parse(const struct line *, int, char *);
 static int	 annotate_parse(const struct line *, int, char *);
@@ -270,6 +275,9 @@ static const struct syntax syntab[] = {
 #endif
 #ifdef MODE_JSON
 	{ .sy_mode = "json", .sy_parse = json_parse, .sy_cstart = "//" },
+#endif
+#ifdef MODE_YANG
+	{ .sy_mode = "yang", .sy_parse = yang_parse, .sy_cstart = "//" },
 #endif
 #ifdef ENABLE_VC
 	{ .sy_mode = "log-view", .sy_parse = log_parse },
@@ -1477,6 +1485,133 @@ json_parse(const struct line *lp, int incom, char *attr)
 			i++;
 	}
 	return (incom);
+}
+#endif
+
+#ifdef MODE_YANG
+static const char *yang_keywords[] = {
+	"action", "anydata", "anyxml", "argument", "augment", "base",
+	"belongs-to", "bit", "case", "choice", "config", "contact",
+	"container", "default", "description", "deviate", "deviation",
+	"enum", "error-app-tag", "error-message", "extension", "feature",
+	"fraction-digits", "grouping", "identity", "if-feature", "import",
+	"include", "input", "key", "leaf", "leaf-list", "length", "list",
+	"mandatory", "max-elements", "min-elements", "modifier", "module",
+	"must", "namespace", "notification", "ordered-by", "organization",
+	"output", "path", "pattern", "position", "prefix", "presence",
+	"range", "reference", "refine", "require-instance", "revision",
+	"revision-date", "rpc", "status", "submodule", "type", "typedef",
+	"unique", "units", "uses", "value", "when", "yang-version",
+	"yin-element",
+	NULL
+};
+
+/*
+ * Whether the n bytes at i are a number, or a range of them.
+ */
+static int
+yang_number(const struct line *lp, int i, int n)
+{
+	int	 end = i + n;
+
+	if (lgetc(lp, i) == '-')
+		i++;
+	if (i == end || !isdigit(lgetc(lp, i)))
+		return (0);
+	for (; i < end; i++)
+		if (!isdigit(lgetc(lp, i)) && lgetc(lp, i) != '.')
+			return (0);
+	return (1);
+}
+
+/*
+ * YANG classifier, used through sy_parse.  A word is a keyword only
+ * where a statement starts, and what follows up to the ; or { is
+ * its argument, so a leaf named type is a name.  A word with a
+ * prefix in the keyword's place is the use of an extension.  The
+ * cross-line state is the open comment or string, by the YANG_* of
+ * def.h, and YANG_ARG past the keyword.
+ */
+static int
+yang_parse(const struct line *lp, int st, char *attr)
+{
+	const char	**kw;
+	int	 c, i, j, len, lex, n, q, type = 0;
+
+	len = llength(lp);
+	lex = st & YANG_LEX;
+	st &= YANG_ARG;
+	i = 0;
+	while (i < len) {
+		c = lgetc(lp, i);
+		if (lex == YANG_COMMENT) {
+			for (j = i; j < len && !matchat(lp, j, "*/"); j++)
+				;
+			if (j < len) {
+				j += 2;
+				lex = 0;
+			}
+			setattrs(attr, i, j - i, SYN_COMMENT);
+			i = j;
+		} else if (lex != 0) {
+			q = lex == YANG_DQUOTE ? '"' : '\'';
+			for (j = i; j < len && lgetc(lp, j) != q; j++)
+				if (q == '"' && lgetc(lp, j) == '\\')
+					j++;
+			if (j < len) {
+				j++;
+				lex = 0;
+			} else
+				j = len;
+			setattrs(attr, i, j - i, SYN_STRING);
+			i = j;
+		} else if (c == '"' || c == '\'') {
+			setattr(attr, i++, SYN_STRING);
+			lex = c == '"' ? YANG_DQUOTE : YANG_SQUOTE;
+			st = YANG_ARG;
+		} else if (matchat(lp, i, "//")) {
+			setattrs(attr, i, len - i, SYN_COMMENT);
+			break;
+		} else if (matchat(lp, i, "/*")) {
+			setattrs(attr, i, 2, SYN_COMMENT);
+			i += 2;
+			lex = YANG_COMMENT;
+		} else if (c == ';' || c == '{' || c == '}') {
+			st = type = 0;
+			i++;
+		} else if (isspace(c)) {
+			i++;
+		} else {
+			for (j = i + 1; j < len; j++) {
+				c = lgetc(lp, j);
+				if (isspace(c) || c == ';' || c == '{' ||
+				    c == '}' || (c == '/' &&
+				    (matchat(lp, j, "//") ||
+				    matchat(lp, j, "/*"))))
+					break;
+			}
+			n = j - i;
+			if (attr == NULL) {
+				/* only the state is wanted */
+			} else if (!st) {
+				for (kw = yang_keywords; *kw != NULL; kw++)
+					if (matchat(lp, i, *kw) == n)
+						break;
+				if (*kw != NULL) {
+					setattrs(attr, i, n, SYN_KEYWORD);
+					type = strcmp(*kw, "type") == 0;
+				} else if (memchr(ltext(lp) + i, ':', n) != NULL)
+					setattrs(attr, i, n, SYN_PREPROC);
+			} else if (type || matchat(lp, i, "true") == n ||
+			    matchat(lp, i, "false") == n)
+				setattrs(attr, i, n, SYN_TYPE);
+			else if (yang_number(lp, i, n))
+				setattrs(attr, i, n, SYN_NUMBER);
+			st = YANG_ARG;
+			i = j;
+		}
+	}
+	return (st | lex);
 }
 #endif
 

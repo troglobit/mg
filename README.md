@@ -161,6 +161,7 @@ files listed, and can be turned on by hand with its `M-x` command:
 | `sh`       | `shell-script-mode` | `*.sh`, `.bashrc`, `.profile`, scripts run by sh, bash, ...                          |
 | `text`     | `text-mode`         | `*.txt`, `README`, `NEWS`, `TODO`, ...                                               |
 | `yaml`     | `yaml-mode`         | `*.yml`, `*.yaml`, `.clang-format`, `.yamllint`                                      |
+| `yang`     | `yang-mode`         | `*.yang`                                                                             |
 
 C is not in the list, since C mode has its own switch, `--disable-cmode`.
 For example, a build with only the modes for a small system's shell
@@ -254,7 +255,8 @@ New features include, but are not limited to:
   in UTF-8 locales, with double-width CJK taking two columns
 * Syntax highlighting in buffers with a language mode, `c`, `cmake`,
   `conf`, `diff`, `git-commit`, `go`, `m4`, `makefile`, `markdown`,
-  `python`, `shell-script`, and `yaml`, toggled with `M-x font-lock-mode`.
+  `python`, `shell-script`, `yaml`, and `yang`, toggled with
+  `M-x font-lock-mode`.
   The mode follows the file name, or the `#!` line, and sets the buffer
   up for it: hard tabs for makefiles and Go, spaces for python and YAML
 * `go-mode` runs the go tools: `C-c C-f` gofmt on the buffer, `C-c C-b`,

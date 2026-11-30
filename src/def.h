@@ -722,6 +722,12 @@ void		 keyseqname(char *, size_t, const KCHAR *, int);
 #define SYN_QUOTE	8
 #define SYN_MATCH	9	/* search match, display only	*/
 
+/* what the yang rules leave open at the end of a line */
+#define YANG_COMMENT	1
+#define YANG_DQUOTE	2
+#define YANG_SQUOTE	3
+#define YANG_LEX	3	/* mask for the above		*/
+
 struct syntax;
 #ifdef ENABLE_SYNTAX
 const struct syntax *syntax_lookup(struct buffer *);

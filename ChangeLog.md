@@ -6,6 +6,12 @@ All relevant changes to the project are documented in this file.
 [UNRELEASED][]
 --------------
 
+### Changes
+
+- New `yang-mode` for `*.yang`: YANG highlighting, TAB, RET and `}`
+  indent by the braces, two columns a level, and `M-q` fills a
+  description
+
 ### Fixes
 
 - Fix #57: build failure on NetBSD, `shquote()` clashed with the one

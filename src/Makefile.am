@@ -119,6 +119,9 @@ endif
 if MODE_YAML
 mg_SOURCES     += yamlmode.c
 endif
+if MODE_YANG
+mg_SOURCES     += yangmode.c
+endif
 
 #
 # Building w/o terminfo/termcap/curses/ncurses
