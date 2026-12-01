@@ -923,6 +923,7 @@ int		 tutorial(int, int);
 int		 gotobop(int, int);
 int		 gotoeop(int, int);
 int		 fillpara(int, int);
+int		 bufcols(const char *, int);
 int		 fillto(struct line *, const char *, int);
 int		 blankline(const struct line *);
 int		 fillregion(int, int);

@@ -207,7 +207,7 @@ do_gotoeop(int f, int n, int *i)
  * Display columns taken by the len bytes at s: a UTF-8 sequence counts
  * as its character, like charcols().
  */
-static int
+int
 bufcols(const char *s, int len)
 {
 	int	 cols, cp, l;

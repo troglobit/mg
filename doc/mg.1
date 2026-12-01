@@ -1722,6 +1722,14 @@ at the end of buffer.
 Toggle markdown mode, which selects the markdown rules for syntax
 highlighting: headings, emphasis, inline code and fenced code
 blocks, links, block quotes, and list markers.
+M-q on a row of a table, a line that starts with a
+.Ql | ,
+aligns the table: every column gets the width of its widest cell,
+and the colons in the delimiter row under the header put the text of
+a column to the left, the right, or the center.
+A row short of cells is filled out with empty ones.
+Anywhere else M-q fills the paragraph, as
+.Ic fill-paragraph .
 Files named *.md and *.markdown get the mode automatically.
 .It Ic meta-key-mode
 Toggle interpretation of the eighth bit of keyboard input as the Meta

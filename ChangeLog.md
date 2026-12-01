@@ -3,6 +3,14 @@ Change Log
 
 All relevant changes to the project are documented in this file.
 
+[UNRELEASED][]
+--------------
+
+### Changes
+
+- `M-q` in a Markdown table aligns its columns
+
+
 [v4.8][] - 2026-11-30
 ---------------------
 
