@@ -87,6 +87,10 @@ or
 
     sudo dnf install ncurses-devel
 
+On SLES and openSUSE:
+
+    sudo zypper install ncurses-devel
+
 On macOS you need the Xcode command line tools and headers:
 
     xcode-select --install
