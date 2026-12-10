@@ -101,7 +101,7 @@ link_markdown(const struct line *lp, int o, char *buf, size_t size)
 static int
 link_word(const struct line *lp, int o, char *buf, size_t size, int *linep)
 {
-	static const char	 stop[] = " \t\"'`<>()[]{}|,;";
+	static const char	 stop[] = LINK_STOP;
 	const char	*s = ltext(lp);
 	int	 beg, end, len = llength(lp);
 
@@ -116,7 +116,7 @@ link_word(const struct line *lp, int o, char *buf, size_t size, int *linep)
 	if (len - end >= 7 && s[end - 1] == ':' &&
 	    strncmp(s + end, " line ", 6) == 0)
 		*linep = atoi(s + end + 6);
-	while (end > beg && strchr(".:!?", s[end - 1]) != NULL)
+	while (end > beg && strchr(LINK_TRIM, s[end - 1]) != NULL)
 		end--;
 	if (end == beg || end - beg >= (int)size)
 		return (FALSE);

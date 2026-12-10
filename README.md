@@ -294,6 +294,7 @@ New features include, but are not limited to:
   upper text, the lower text, or both
 * Follow links, `C-c C-o` or control-click: Markdown links to files and
   headings, URLs, and `file:line` anywhere, with `M-,` to go back
+* URLs in any buffer are links of the terminal, OSC 8
 * Bracketed paste: pasted text goes in as it is, not re-indented, as
   one undo
 * Mouse: click to move, drag to mark, wheel to scroll

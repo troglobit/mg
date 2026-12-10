@@ -469,6 +469,8 @@ ttattr(int class, int rev)
 		} else if (enter_underline_mode != NULL)
 			putpad(enter_underline_mode, 1);
 	}
+	if (class == SYN_LINK && enter_underline_mode != NULL)
+		putpad(enter_underline_mode, 1);
 	if (class == SYN_HEADING && enter_bold_mode != NULL)
 		putpad(enter_bold_mode, 1);
 	if (rev && enter_standout_mode != NULL)

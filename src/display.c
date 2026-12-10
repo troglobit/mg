@@ -50,7 +50,8 @@ struct video {
 #define VSYNSHIFT	24
 #define VSYNMASK	0x0f000000
 #define VREV		0x40000000
-#define VATTRMASK	(VSYNMASK | VREV)
+#define VLINKBIT	0x20000000	/* in a URL, see ulink() */
+#define VATTRMASK	(VSYNMASK | VREV | VLINKBIT)
 /* Zero codepoint payload is reserved: vtputc() escapes control bytes.
  * Strip VATTRMASK before testing for a continuation cell. */
 #define VCONT		0
@@ -609,12 +610,13 @@ static int
 cellattr(int i, int s, int e, const char *syn, const char *match)
 {
 	int	 a = (i >= s && i < e) ? VREV : 0;
+	int	 link = syn != NULL && syn[i] == SYN_LINK ? VLINKBIT : 0;
 
 	if (match != NULL && match[i] == MATCH_CUR)
-		return (VREV);
+		return (VREV | link);
 	if (match != NULL && match[i] == MATCH_OTHER)
-		return (a | SYN_MATCH << VSYNSHIFT);
-	return (a | (syn != NULL ? syn[i] << VSYNSHIFT : 0));
+		return (a | link | SYN_MATCH << VSYNSHIFT);
+	return (a | link | (syn != NULL ? syn[i] << VSYNSHIFT : 0));
 }
 
 /*
@@ -629,16 +631,55 @@ synsetup(struct mgwin *wp)
 }
 
 /*
+ * Mark the URLs on lp in attr, for uline() to make links of on a
+ * terminal that has them, each ending where find-file-at-point ends
+ * it.  The first one clears attr when clear is set.  Returns TRUE
+ * when there is one.
+ */
+static int
+synlinks(const struct line *lp, char *attr, int clear)
+{
+	const char	*s = ltext(lp);
+	int	 beg, end, found = FALSE, len = llength(lp), text;
+
+	for (beg = 0; beg + 8 < len; beg = end + 1) {
+		end = beg;
+		if (s[beg] != 'h' ||
+		    (beg > 0 && isalnum((unsigned char)s[beg - 1])))
+			continue;
+		if (strncmp(s + beg, "http://", 7) == 0)
+			text = beg + 7;
+		else if (strncmp(s + beg, "https://", 8) == 0)
+			text = beg + 8;
+		else
+			continue;
+		while (end < len && (unsigned char)s[end] > ' ' &&
+		    (unsigned char)s[end] < 0x7f &&
+		    strchr(LINK_STOP, s[end]) == NULL)
+			end++;
+		while (end > text && strchr(LINK_TRIM, s[end - 1]) != NULL)
+			end--;
+		if (end == text)
+			continue;
+		if (clear && !found)
+			memset(attr, SYN_NONE, len);
+		memset(attr + beg, SYN_LINK, end - beg);
+		found = TRUE;
+	}
+	return (found);
+}
+
+/*
  * Classify the bytes of lp for the display, threading the multiline
  * comment state when lines arrive in buffer order.  Returns the
- * attribute array, or NULL when no syntax rules apply.
+ * attribute array, or NULL when the line has nothing to show.
  */
 static char *
 synline(struct line *lp)
 {
 	char	*attr;
 
-	if (vsyn.sy == NULL)
+	if (!font_lock)
 		return (NULL);
 	if (llength(lp) > vsyn.attrsz) {
 		if ((attr = realloc(vsyn.attr, llength(lp))) == NULL) {
@@ -648,12 +689,16 @@ synline(struct line *lp)
 		vsyn.attr = attr;
 		vsyn.attrsz = llength(lp);
 	}
+	/* no rules for the buffer: only its links */
+	if (vsyn.sy == NULL)
+		return (synlinks(lp, vsyn.attr, TRUE) ? vsyn.attr : NULL);
 	if (lp != vsyn.nextlp)
 		vsyn.incom = syn_state(vsyn.sy, vsyn.bp, lp);
 	vsyn.incom = syn_parse(vsyn.sy, lp, vsyn.incom, vsyn.attr);
 	/* a merge conflict marker stands out in any language */
 	if (conflict_marker(lp))
 		memset(vsyn.attr, SYN_HEADING, llength(lp));
+	(void)synlinks(lp, vsyn.attr, FALSE);
 	vsyn.nextlp = lforw(lp);
 	return (vsyn.attr);
 }
@@ -1443,6 +1488,60 @@ updext(int currow, int curcol)
 }
 
 /*
+ * Whether the terminal is sent links: not one that shows no
+ * attributes, nor the Linux console, which may print them.
+ */
+static int
+ulinks(void)
+{
+	static int	 links = -1;
+	const char	*term;
+
+	if (links == -1) {
+		term = getenv("TERM");
+		links = !batch && exit_attribute_mode != NULL &&
+		    term != NULL && strncmp(term, "linux", 5) != 0 &&
+		    strcmp(term, "dumb") != 0;
+	}
+	return (links);
+}
+
+/*
+ * The attributes go from old to new at cell cp of the row vvp: end
+ * the link of the terminal there, and start one when cp is in a URL,
+ * with the OSC 8 escape sequence.  The URL is the whole run of link
+ * cells around cp; one cut short at the edge of the screen, or the
+ * end of one that started on the row above, is left alone.
+ */
+static void
+ulink(const struct video *vvp, const int *cp, int old, int new)
+{
+	const int	*beg = cp, *end = cp, *last = &vvp->v_text[ncol - 1];
+	const int	*p;
+
+	if (!ulinks())
+		return;
+	if (old & VLINKBIT)
+		putpad("\033]8;;\033\\", 1);
+	if (!(new & VLINKBIT))
+		return;
+	while (beg > vvp->v_text && (beg[-1] & VLINKBIT))
+		beg--;
+	while (end <= last && (*end & VLINKBIT))
+		end++;
+	if (end > last || (end == last && (*last & ~VATTRMASK) != ' ') ||
+	    end - beg < 8)
+		return;
+	for (p = beg; p < beg + 4; p++)
+		if ((*p & ~VATTRMASK) != "http"[p - beg])
+			return;
+	putpad("\033]8;;", 1);
+	for (p = beg; p < end; p++)
+		ttputc(*p & ~VATTRMASK);
+	putpad("\033\\", 1);
+}
+
+/*
  * Update a single line. This routine only
  * uses basic functionality (no insert and delete character,
  * but erase to end of line). The "vvp" points at the video
@@ -1485,12 +1584,14 @@ uline(int row, struct video *vvp, struct video *pvp)
 		while (cp1 != cp2) {
 			a = *cp1 & VATTRMASK;
 			if (a != cur) {
+				ulink(vvp, cp1, cur, a);
 				cur = a;
 				ttattr((a & VSYNMASK) >> VSYNSHIFT,
 				    a & VREV);
 			}
 			ttcol += ttputcell(*cp1++ & ~VATTRMASK);
 		}
+		ulink(vvp, cp1, cur, 0);
 		if (cur)
 			ttattr(SYN_NONE, FALSE);
 		ttcolor(CTEXT);
@@ -1512,6 +1613,13 @@ uline(int row, struct video *vvp, struct video *pvp)
 		--cp4;
 		if (cp3[0] != ' ')	/* Note non-blanks in	 */
 			nbflag = TRUE;	/* the right match.	 */
+	}
+	/* a link is rewritten whole: the terminal has its URL per cell */
+	while (cp1 > &vvp->v_text[0] && (cp1[-1] & VLINKBIT))
+		--cp1;
+	while (cp3 < &vvp->v_text[ncol] && (cp3[0] & VLINKBIT)) {
+		++cp3;
+		++cp4;
 	}
 	cp5 = cp3;			/* Is erase good?	 */
 	if (nbflag == FALSE && vvp->v_color == CTEXT) {
@@ -1535,11 +1643,13 @@ uline(int row, struct video *vvp, struct video *pvp)
 	while (cp1 != cp5) {
 		a = *cp1 & VATTRMASK;
 		if (a != cur) {
+			ulink(vvp, cp1, cur, a);
 			cur = a;
 			ttattr((a & VSYNMASK) >> VSYNSHIFT, a & VREV);
 		}
 		ttcol += ttputcell(*cp1++ & ~VATTRMASK);
 	}
+	ulink(vvp, cp1, cur, 0);
 	if (cur) {
 		ttattr(SYN_NONE, FALSE);
 		ttcolor(vvp->v_color);

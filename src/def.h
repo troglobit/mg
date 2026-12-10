@@ -735,6 +735,7 @@ void		 keyseqname(char *, size_t, const KCHAR *, int);
 #define SYN_HEADING	7
 #define SYN_QUOTE	8
 #define SYN_MATCH	9	/* search match, display only	*/
+#define SYN_LINK	10	/* a URL, display only		*/
 
 /* what the yang rules leave open at the end of a line */
 #define YANG_COMMENT	1
@@ -798,6 +799,8 @@ int		 ecmode(int, int);
 void		 ec_apply(const char *);
 
 /* link.c */
+#define LINK_STOP	" \t\"'`<>()[]{}|,;"	/* what ends a link */
+#define LINK_TRIM	".:!?"			/* not the last of one */
 void		 link_init(void);
 int		 ffap(int, int);
 
