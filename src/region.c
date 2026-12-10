@@ -129,7 +129,7 @@ delsel_find(PF fn)
 {
 	struct delsel	*ds;
 
-	for (ds = delsels; ds < &delsels[NELEMS(delsels)] && ds->fn; ds++)
+	for (ds = delsels; ds < &delsels[NELEMS(delsels)]; ds++)
 		if (ds->fn == fn)
 			return (ds);
 
