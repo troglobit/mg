@@ -271,7 +271,8 @@ New features include, but are not limited to:
 * `markdown-mode` aligns the columns of a table with `M-q`, and
   `M-RET` starts a new list item.  `C-c C-n` and `C-c C-p` move by
   heading, `C-c C-t` lists the headings to jump to, and `C-c C-x` ticks
-  a `- [ ]` task
+  a `- [ ]` task.  `C-c C-f` folds the section under its heading and
+  `C-c C-a` folds them all
 * `yang-mode` for YANG modules: TAB and RET indent by the braces, and
   `M-q` fills a description
 * `compile` and `grep` run in the background, with the output colored

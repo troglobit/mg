@@ -1900,6 +1900,15 @@ steps through them.
 C-c C-x ticks the task on the line of dot, a list item that starts with
 .Ql [ ] ,
 or unticks it.
+C-c C-f folds the section dot is in, with its subsections, under its
+heading, which then ends in
+.Ql ... ,
+and shows it again.
+C-c C-a folds every section, leaving the headings, or shows them all
+when one is folded.
+Folded lines stay in the buffer and are saved with it.
+Moving by line steps over them, and a fold opens when a command,
+such as a search, puts dot inside it.
 C-c C-o follows the link at dot, see
 .Ic find-file-at-point .
 Files named *.md and *.markdown get the mode automatically.

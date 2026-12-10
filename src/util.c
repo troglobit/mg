@@ -87,7 +87,7 @@ showcpos(int f, int n)
 	row = curwp->w_toprow + 1;
 	clp = curwp->w_linep;
 	while (clp != curbp->b_headp && clp != curwp->w_dotp) {
-		++row;
+		row += lhidden(clp) ? 0 : 1;
 		clp = lforw(clp);
 	}
 	ratio = nchar ? (100L * cchar) / nchar : 100;

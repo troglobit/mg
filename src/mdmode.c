@@ -8,6 +8,7 @@
  */
 
 #include <ctype.h>
+#include <limits.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,6 +37,8 @@ static int	 md_nexthead(int, int);
 static int	 md_prevhead(int, int);
 static int	 md_outline(int, int);
 static int	 md_checkbox(int, int);
+static int	md_fold(int, int);
+static int	md_foldall(int, int);
 
 static PF mdmode_cnp[] = {
 	md_nexthead,	/* C-c C-n */
@@ -51,11 +54,21 @@ static PF mdmode_cx[] = {
 	md_checkbox,	/* C-c C-x */
 };
 
-static struct KEYMAPE (3) mdmode_cmap = {
-	3,
-	3,
+static PF mdmode_ca[] = {
+	md_foldall,	/* C-c C-a */
+};
+
+static PF mdmode_cf[] = {
+	md_fold,	/* C-c C-f */
+};
+
+static struct KEYMAPE (5) mdmode_cmap = {
+	5,
+	5,
 	rescan,
 	{
+		{ CCHR('A'), CCHR('A'), mdmode_ca, NULL },
+		{ CCHR('F'), CCHR('F'), mdmode_cf, NULL },
 		{ CCHR('N'), CCHR('P'), mdmode_cnp, NULL },
 		{ CCHR('T'), CCHR('T'), mdmode_ct, NULL },
 		{ CCHR('X'), CCHR('X'), mdmode_cx, NULL }
@@ -432,6 +445,7 @@ md_item(int f, int n)
 struct mdhead {
 	struct line	*lp;
 	int	 line;
+	int	 level;
 };
 
 /* Whether lp is the row of = or - under a heading, no heading itself. */
@@ -459,7 +473,7 @@ md_heads(struct mdhead **headp)
 	struct mdhead	*head = NULL, *newh;
 	struct line	*lp;
 	char	*attr = NULL, *newa;
-	int	 attrsz = 0, is, line = 0, n = 0, size = 0, state = 0;
+	int	 attrsz = 0, i, is, line = 0, n = 0, size = 0, state = 0;
 
 	for (lp = bfirstlp(curbp); lp != curbp->b_headp; lp = lforw(lp)) {
 		line++;
@@ -485,7 +499,15 @@ md_heads(struct mdhead **headp)
 			head = newh;
 		}
 		head[n].lp = lp;
-		head[n++].line = line;
+		head[n].line = line;
+		for (i = 0; i < llength(lp) && isblank(lgetc(lp, i)); i++)
+			;
+		for (is = 0; i < llength(lp) && lgetc(lp, i) == '#'; i++)
+			is++;
+		if (is == 0)
+			is = llength(lforw(lp)) > 0 &&
+			    lgetc(lforw(lp), 0) == '=' ? 1 : 2;
+		head[n++].level = is;
 	}
 	free(attr);
 	*headp = head;
@@ -502,10 +524,15 @@ static int
 md_gohead(int n)
 {
 	struct mdhead	*head;
-	int	 i, nhead;
+	int	 i, j, nhead;
 
 	if ((nhead = md_heads(&head)) < 0)
 		return (FALSE);
+	/* not to the headings folded away */
+	for (i = j = 0; i < nhead; i++)
+		if (!lhidden(head[i].lp))
+			head[j++] = head[i];
+	nhead = j;
 	/* i: the first heading after dot, or the last one before it */
 	for (i = 0; i < nhead && head[i].line <= curwp->w_dotline; i++)
 		;
@@ -535,6 +562,64 @@ static int
 md_prevhead(int f, int n)
 {
 	return (md_gohead(-n));
+}
+
+/* Where the section of heading i ends: the next one of its level. */
+static struct line *
+md_sectend(const struct mdhead *head, int nhead, int i, int level)
+{
+	for (i++; i < nhead && head[i].level > level; i++)
+		;
+	return (i < nhead ? head[i].lp : curbp->b_headp);
+}
+
+/*
+ * Fold the section dot is in, with its subsections, under its
+ * heading, or show it again when any of it is folded.
+ */
+static int
+md_fold(int f, int n)
+{
+	struct mdhead	*head;
+	struct line	*end;
+	int	 i, nhead, s = TRUE;
+
+	if ((nhead = md_heads(&head)) < 0)
+		return (FALSE);
+	for (i = nhead - 1; i >= 0 && head[i].line > curwp->w_dotline; i--)
+		;
+	if (i < 0)
+		s = dobeep_msg("No heading");
+	else {
+		end = md_sectend(head, nhead, i, head[i].level);
+		if (!foldrange(curbp, head[i].lp, end, FALSE) &&
+		    !foldrange(curbp, head[i].lp, end, TRUE))
+			s = dobeep_msg("Nothing to fold");
+	}
+	free(head);
+	return (s);
+}
+
+/*
+ * Fold every section, leaving the headings, or show them all when
+ * one is folded.
+ */
+static int
+md_foldall(int f, int n)
+{
+	struct mdhead	*head;
+	int	 any = FALSE, i, nhead;
+
+	if (foldrange(curbp, curbp->b_headp, curbp->b_headp, FALSE))
+		return (TRUE);
+	if ((nhead = md_heads(&head)) < 0)
+		return (FALSE);
+	for (i = 0; i < nhead; i++)
+		if (foldrange(curbp, head[i].lp,
+		    md_sectend(head, nhead, i, INT_MAX), TRUE))
+			any = TRUE;
+	free(head);
+	return (any ? TRUE : dobeep_msg("Nothing to fold"));
 }
 
 /*
@@ -614,6 +699,8 @@ mdmode_init(void)
 	funmap_add(md_prevhead, "markdown-previous-heading", 0);
 	funmap_add(md_outline, "markdown-outline", 0);
 	funmap_add(md_checkbox, "markdown-toggle-checkbox", 0);
+	funmap_add(md_fold, "markdown-toggle-fold", 0);
+	funmap_add(md_foldall, "markdown-fold-all", 0);
 	maps_add((KEYMAP *)&mdmodemap, "markdown");
 #ifdef ENABLE_AUTOEXEC
 	(void)add_autoexec("*.md", "markdown-mode");

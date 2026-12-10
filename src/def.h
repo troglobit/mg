@@ -260,7 +260,9 @@ struct line {
 	int		 l_size;	/* Allocated size		 */
 	int		 l_used;	/* Used size			 */
 	char		*l_text;	/* Content of the line		 */
+	char		 l_hidden;	/* Folded away, see foldreveal() */
 };
+#define lhidden(lp)	((lp)->l_hidden)
 
 /*
  * The rationale behind these macros is that you
@@ -531,6 +533,9 @@ int		 do_filevisitalt(char *);
 
 /* line.c X */
 struct line	*lalloc(int);
+void		 foldreveal(struct buffer *, struct line *);
+int		 foldrange(struct buffer *, struct line *,
+		     const struct line *, int);
 int		 lrealloc(struct line *, int);
 void		 lappend(struct buffer *, struct line *);
 int		 lsettext(struct line *, const char *, int);

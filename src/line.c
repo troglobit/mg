@@ -43,6 +43,56 @@ setcasereplace(int f, int n)
 }
 
 /*
+ * Fold away the lines of bp after lp and before end, but an empty
+ * last line, or show them for hide FALSE.  The dot of a window is
+ * moved off those that go.  Returns whether any line changed.
+ */
+int
+foldrange(struct buffer *bp, struct line *lp, const struct line *end,
+    int hide)
+{
+	struct mgwin	*wp;
+	int	 any = FALSE;
+
+	for (lp = lforw(lp); lp != end; lp = lforw(lp)) {
+		if (hide && lforw(lp) == bp->b_headp && llength(lp) == 0)
+			break;
+		if (lp->l_hidden != hide)
+			any = TRUE;
+		lp->l_hidden = hide;
+	}
+	if (!any)
+		return (FALSE);
+	for (wp = wheadp; wp != NULL; wp = wp->w_wndp) {
+		if (wp->w_bufp != bp)
+			continue;
+		for (; lhidden(wp->w_dotp); wp->w_dotp = lback(wp->w_dotp)) {
+			wp->w_dotline--;
+			wp->w_doto = 0;
+		}
+		wp->w_rflag |= WFFULL;
+	}
+	return (TRUE);
+}
+
+/*
+ * Show the lines folded away around lp, a line of bp, and under it.
+ * Dot is never left on a line that does not show: update() calls
+ * this for wherever a command put it.
+ */
+void
+foldreveal(struct buffer *bp, struct line *lp)
+{
+	struct line	*end;
+
+	for (end = lforw(lp); lhidden(end); end = lforw(end))
+		;
+	for (; lhidden(lp); lp = lback(lp))
+		;
+	(void)foldrange(bp, lp, end, FALSE);
+}
+
+/*
  * Allocate a new line of size `used'.  lrealloc() can be called if the line
  * ever needs to grow beyond that.
  */
@@ -55,6 +105,7 @@ lalloc(int used)
 		return (NULL);
 	lp->l_text = NULL;
 	lp->l_size = 0;
+	lp->l_hidden = FALSE;
 	lp->l_used = used;	/* XXX */
 	if (lrealloc(lp, used) == FALSE) {
 		free(lp);
@@ -166,6 +217,9 @@ lchange(int flag)
 {
 	struct mgwin	*wp;
 
+	/* no edit out of sight */
+	if (lhidden(curwp->w_dotp))
+		foldreveal(curbp, curwp->w_dotp);
 	/* update mode lines if this is the first change. */
 	if ((curbp->b_flag & BFCHG) == 0) {
 		flag |= WFMODE;
@@ -357,6 +411,7 @@ lnewline_at(struct line *lp1, int doto)
 		return (FALSE);
 	if (nlen != 0)
 		bcopy(&lp1->l_text[doto], &lp2->l_text[0], nlen);
+	lp2->l_hidden = lp1->l_hidden;
 	lp1->l_used = doto;
 	lp2->l_bp = lp1;
 	lp2->l_fp = lp1->l_fp;
@@ -551,6 +606,7 @@ ldelnewline(void)
 		return (FALSE);
 	bcopy(&lp1->l_text[0], &lp3->l_text[0], lp1->l_used);
 	bcopy(&lp2->l_text[0], &lp3->l_text[lp1->l_used], lp2->l_used);
+	lp3->l_hidden = lp1->l_hidden;
 	lp1->l_bp->l_fp = lp3;
 	lp3->l_fp = lp2->l_fp;
 	lp2->l_fp->l_bp = lp3;

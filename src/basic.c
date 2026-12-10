@@ -234,7 +234,8 @@ gotoeob(int f, int n)
 int
 forwline(int f, int n)
 {
-	struct line  *dlp;
+	struct line  *dlp, *next;
+	int	 skip;
 
 	if (n < 0)
 		return (backline(f | FFRAND, -n));
@@ -249,16 +250,21 @@ forwline(int f, int n)
 	if (n == 0)
 		return (TRUE);
 	while (n--) {
-		dlp = lforw(dlp);
-		if (dlp == curbp->b_headp) {
-			curwp->w_dotp = lback(dlp);
-			curwp->w_doto = llength(curwp->w_dotp);
+		/* over the lines folded away under this one */
+		for (next = lforw(dlp), skip = 1; lhidden(next);
+		    next = lforw(next))
+			skip++;
+		if (next == curbp->b_headp) {
+			if (skip == 1)
+				curwp->w_doto = llength(dlp);
+			curwp->w_dotp = dlp;
 			curwp->w_rflag |= WFMOVE;
 			if (!(f & FFRAND))
 				(void)dobeep_msg("End of buffer");
 			return (TRUE);
 		}
-		curwp->w_dotline++;
+		dlp = next;
+		curwp->w_dotline += skip;
 	}
 	curwp->w_rflag |= WFMOVE;
 	curwp->w_dotp = dlp;
@@ -291,8 +297,10 @@ backline(int f, int n)
 		return(TRUE);
 	}
 	while (n-- && lback(dlp) != curbp->b_headp) {
-		dlp = lback(dlp);
-		curwp->w_dotline--;
+		do {
+			dlp = lback(dlp);
+			curwp->w_dotline--;
+		} while (lhidden(dlp) && lback(dlp) != curbp->b_headp);
 	}
 	if (n > 0 && !(f & FFRAND))
 		(void)dobeep_msg("Beginning of buffer");
@@ -355,7 +363,10 @@ forwpage(int f, int n)
 		if (rows > n && lp != curwp->w_linep)
 			break;
 		n -= rows;
-		if ((lp = lforw(lp)) == curbp->b_headp) {
+		do {
+			lp = lforw(lp);
+		} while (lhidden(lp));
+		if (lp == curbp->b_headp) {
 			(void)dobeep_msg("End of buffer");
 			return(TRUE);
 		}

@@ -299,11 +299,13 @@ wraprows(struct line *lp, struct mgwin *wp, int o, int *col)
 
 /*
  * The rows a line takes in wp: one, unless the window wraps and the
- * line is wider than it is.
+ * line is wider than it is, and none when it is folded away.
  */
 int
 linerows(struct line *lp, struct mgwin *wp)
 {
+	if (lhidden(lp))
+		return (0);
 	if (!wrapped(wp))
 		return (1);
 	return (wraprows(lp, wp, llength(lp), NULL));
@@ -1078,6 +1080,11 @@ vtputl(struct line *lp, struct mgwin *wp, int s, int e)
 		} else
 			vtputc(c, wp);
 	}
+	/* lines are folded away under it, when the mark fits the row */
+	if (lhidden(lforw(lp)) && vtcol + 4 < vtright - 1) {
+		vtattr = SYN_COMMENT << VSYNSHIFT;
+		(void)vtputs(" ...", wp);
+	}
 	vtattr = 0;
 }
 
@@ -1187,6 +1194,9 @@ update(int modelinecolor)
 
 	if (charswaiting())
 		return;
+	for (wp = wheadp; wp != NULL; wp = wp->w_wndp)
+		if (lhidden(wp->w_dotp))
+			foldreveal(wp->w_bufp, wp->w_dotp);
 	if (sgarbf) {		/* must update everything */
 		wp = wheadp;
 		while (wp != NULL) {
@@ -1222,6 +1232,11 @@ update(int modelinecolor)
 		if (wp->w_rflag == 0)
 			continue;
 
+		/* the top line is one that shows */
+		while (lhidden(wp->w_linep) &&
+		    lback(wp->w_linep) != wp->w_bufp->b_headp)
+			wp->w_linep = lback(wp->w_linep);
+
 		if ((wp->w_rflag & WFFRAME) == 0 && winshows(wp, wp->w_dotp))
 			goto out;
 		/*
@@ -1243,7 +1258,8 @@ update(int modelinecolor)
 		 * Find the line.
 		 */
 		lp = wp->w_dotp;
-		while (i > 0 && lback(lp) != wp->w_bufp->b_headp) {
+		while ((i > 0 || lhidden(lp)) &&
+		    lback(lp) != wp->w_bufp->b_headp) {
 			lp = lback(lp);
 			i -= linerows(lp, wp);
 		}
@@ -1255,7 +1271,7 @@ update(int modelinecolor)
 		vtbounds(wp);
 		if ((wp->w_rflag & ~WFMODE) == WFEDIT) {
 			while (lp != wp->w_dotp) {
-				++i;
+				i += linerows(lp, wp);
 				lp = lforw(lp);
 			}
 			vscreen[i]->v_color = CTEXT;
@@ -1271,6 +1287,8 @@ update(int modelinecolor)
 			synsetup(wp);
 			ln = vttopln;
 			while (i < wp->w_toprow + wp->w_ntrows) {
+				for (; lhidden(lp); lp = lforw(lp))
+					ln++;
 				vscreen[i]->v_color = CTEXT;
 				vscreen[i]->v_flag |= (VFCHG | VFHBAD);
 				vtgutter(i, lp != wp->w_bufp->b_headp ? ln : 0);
@@ -1327,6 +1345,8 @@ update(int modelinecolor)
 		synsetup(wp);
 		ln = vttopln;
 		while (i < wp->w_toprow + wp->w_ntrows) {
+			for (; lhidden(lp); lp = lforw(lp))
+				ln++;
 			if ((vscreen[i]->v_flag & VFEXT) && wp == extwp) {
 				/* always flag extended lines as changed */
 				vscreen[i]->v_flag |= VFCHG;

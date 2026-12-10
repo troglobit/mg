@@ -12,6 +12,8 @@ All relevant changes to the project are documented in this file.
 - `M-RET` in `markdown-mode` starts a new list item
 - `markdown-mode`: `C-c C-n` and `C-c C-p` move by heading, `C-c C-t`
   lists the headings, and `C-c C-x` ticks a task
+- `markdown-mode`: `C-c C-f` folds the section under its heading, and
+  `C-c C-a` folds them all
 - `q` closes the `*Shell Command Output*` buffer
 - TAB completes file names in the `shell-command`, `compile` and
   `grep` prompts
