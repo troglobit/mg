@@ -9,6 +9,7 @@ All relevant changes to the project are documented in this file.
 ### Changes
 
 - `M-q` in a Markdown table aligns its columns
+- `M-RET` in `markdown-mode` starts a new list item
 
 
 [v4.8][] - 2026-11-30

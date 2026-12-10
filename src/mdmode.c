@@ -3,7 +3,8 @@
 /*
  * Markdown mode.  Tags the buffer so that syntax highlighting picks
  * the markdown rules.  M-q in a table aligns its columns, and fills
- * the paragraph anywhere else.  Enabled automatically for *.md files.
+ * the paragraph anywhere else.  M-RET starts a new list item.  Enabled
+ * automatically for *.md files.
  */
 
 #include <ctype.h>
@@ -30,16 +31,22 @@ struct mdcell {
 };
 
 static int	 md_fill(int, int);
+static int	 md_item(int, int);
+
+static PF mdmode_ret[] = {
+	md_item,	/* M-RET */
+};
 
 static PF mdmode_q[] = {
 	md_fill,	/* M-q */
 };
 
-static struct KEYMAPE (1) mdmode_metamap = {
-	1,
-	1,
+static struct KEYMAPE (2) mdmode_metamap = {
+	2,
+	2,
 	rescan,
 	{
+		{ CCHR('M'), CCHR('M'), mdmode_ret, NULL },
 		{ 'q', 'q', mdmode_q, NULL }
 	}
 };
@@ -311,6 +318,82 @@ md_fill(int f, int n)
 	return (fillpara(f, n));
 }
 
+/*
+ * The marker for the list item after the one lp starts: its indent,
+ * then the same -, + or *, or the number counted up, and the blanks
+ * that follow.  Returns the length, zero when lp starts no item, and
+ * in endp where the text of the item on lp starts.
+ */
+static int
+md_next(const struct line *lp, char *buf, size_t size, int *endp)
+{
+	int	 i, j, k, len = llength(lp), num = 0;
+	size_t	 n;
+
+	for (i = 0; i < len && (lgetc(lp, i) == ' ' || lgetc(lp, i) == '\t');
+	    i++)
+		;
+	/* room for ten digits, the delimiter and four blanks */
+	if (i >= len || (size_t)i + 16 > size)
+		return (0);
+	memcpy(buf, ltext(lp), i);
+	n = j = i;
+	if (lgetc(lp, j) == '-' || lgetc(lp, j) == '+' || lgetc(lp, j) == '*')
+		buf[n++] = lgetc(lp, j++);
+	else {
+		for (; j < len && j - i < 9 && isdigit(lgetc(lp, j)); j++)
+			num = num * 10 + lgetc(lp, j) - '0';
+		if (j == i || j >= len ||
+		    (lgetc(lp, j) != '.' && lgetc(lp, j) != ')'))
+			return (0);
+		n += snprintf(buf + n, size - n, "%d%c", num + 1,
+		    lgetc(lp, j++));
+	}
+	if (j >= len || lgetc(lp, j) != ' ')
+		return (0);
+	for (k = 0; k < 4 && j < len && lgetc(lp, j) == ' '; k++, j++)
+		buf[n++] = ' ';
+	*endp = j;
+	return (n);
+}
+
+/*
+ * Start a new list item under the one dot is in, with the same indent
+ * and marker.  The text after dot goes to the new item.  Outside a
+ * list it starts one, on the line itself when that is blank.
+ */
+static int
+md_item(int f, int n)
+{
+	struct line	*lp;
+	char	 buf[128] = "- ";
+	int	 bon, end = 0, i, len = 2, s, w = 0;
+
+	if (n < 0)
+		return (FALSE);
+	for (lp = curwp->w_dotp; lp != curbp->b_headp; lp = lback(lp)) {
+		if (blankline(lp))
+			break;
+		if ((w = md_next(lp, buf, sizeof(buf), &end)) > 0) {
+			len = w;
+			break;
+		}
+	}
+
+	bon = undo_boundary_enable(FFRAND, 0);
+	/* dot in the marker: the new item goes under the whole line */
+	if (w > 0 && lp == curwp->w_dotp && curwp->w_doto <= end)
+		curwp->w_doto = llength(lp);
+	else
+		(void)delwhite(FFRAND, 1);
+	/* a blank line takes the marker itself */
+	s = w == 0 && lp == curwp->w_dotp ? TRUE : enewline(FFRAND, 1);
+	for (i = 0; s == TRUE && i < len; i++)
+		s = linsert(1, buf[i]);
+	undo_boundary_enable(FFRAND, bon);
+	return (s);
+}
+
 static int
 mdmode(int f, int n)
 {
@@ -322,6 +405,7 @@ mdmode_init(void)
 {
 	funmap_add(mdmode, "markdown-mode", 0);
 	funmap_add(md_fill, "markdown-fill-paragraph", 0);
+	funmap_add(md_item, "markdown-insert-list-item", 0);
 	maps_add((KEYMAP *)&mdmodemap, "markdown");
 #ifdef ENABLE_AUTOEXEC
 	(void)add_autoexec("*.md", "markdown-mode");

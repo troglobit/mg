@@ -267,7 +267,8 @@ New features include, but are not limited to:
 * `go-mode` runs the go tools: `C-c C-f` gofmt on the buffer, `C-c C-b`,
   `C-c C-v`, `C-c C-t` and `C-c C-r` build, vet, test and run, with the
   output in `*compile*` where `next-error` steps through the errors
-* `markdown-mode` aligns the columns of a table with `M-q`
+* `markdown-mode` aligns the columns of a table with `M-q`, and
+  `M-RET` starts a new list item
 * `yang-mode` for YANG modules: TAB and RET indent by the braces, and
   `M-q` fills a description
 * `compile` and `grep` run in the background, with the output colored
