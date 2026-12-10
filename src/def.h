@@ -159,6 +159,7 @@ typedef int	(*PF)(int, int);	/* generally useful type */
 #define CFSETMARK 0x0080	/* Last command was set-mark	 */
 #define CFRECENTER 0x0100	/* Last command was recenter-top-bottom */
 #define CFWINLINE 0x0200	/* Last command was move-to-window-line-top-bottom */
+#define CFDABBREV 0x0400	/* Last command was dabbrev-expand */
 
 /*
  * File I/O.
@@ -757,6 +758,9 @@ void		 syn_annotate(const struct syntax *);
 /* what git format-patch --cover-letter leaves for the subject and blurb */
 #define MAIL_SUBJECT	"*** SUBJECT HERE ***"
 #define MAIL_BLURB	"*** BLURB HERE ***"
+
+/* dabbrev.c */
+int		 dabbrev(int, int);
 
 /* register.c */
 int		 pointtoreg(int, int);

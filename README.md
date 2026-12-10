@@ -278,6 +278,8 @@ New features include, but are not limited to:
   `C-c p f` finds a file in it, `C-c p g` greps it, `C-c p b` switches
   between its buffers and `C-c p k` kills them, and `C-c p D` and
   `C-c p !` run dired and a shell command at its root
+* `M-/` completes the word before dot from the words in the buffers,
+  `dabbrev-expand`
 * `M-;` comments code out and back in, `comment-dwim`, with the comment
   syntax of the buffer's mode
 * Line wrap with `M-x line-wrap-mode`: a line too long for the window

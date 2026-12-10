@@ -424,7 +424,7 @@ static PF metami[] = {
 #else
 	rescan,                 /* . */
 #endif
-	rescan,			/* / */
+	dabbrev,		/* / */
 	digit_argument,		/* 0 */
 	digit_argument,		/* 1 */
 	digit_argument,		/* 2 */

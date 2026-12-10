@@ -13,6 +13,8 @@ All relevant changes to the project are documented in this file.
 - `q` closes the `*Shell Command Output*` buffer
 - TAB completes file names in the `shell-command`, `compile` and
   `grep` prompts
+- New `dabbrev-expand` on `M-/` completes the word before dot from
+  the words in the buffers
 
 
 [v4.8][] - 2026-11-30

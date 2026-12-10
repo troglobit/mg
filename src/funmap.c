@@ -107,6 +107,7 @@ static struct funmap functnames[] = {
 	{csprevfile, "cscope-prev-file", 0, NULL},
 	{csprevmatch, "cscope-prev-symbol", 0, NULL},
 #endif /* CSCOPE */
+	{dabbrev, "dabbrev-expand", 0, NULL},
 	{redefine_key, "define-key", 3, NULL},
 	{backdel, "delete-backward-char", 1, NULL},
 	{deblank, "delete-blank-lines", 0, NULL},

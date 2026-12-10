@@ -641,6 +641,8 @@ scroll-other-window
 just-one-space
 .It M-!
 shell-command
+.It M-/
+dabbrev-expand
 .It M-;
 comment-dwim
 .It M-.
@@ -1073,6 +1075,13 @@ of the git checkout, else that of the buffer.
 Look for the cscope database from the given directory up, instead of
 from that of the buffer.
 Empty input goes back to the directory of the buffer.
+.It Ic dabbrev-expand
+Complete the word before dot to the nearest word in the buffer that
+starts with it, looking back from dot first, then forward, and then
+in the other buffers.
+Again right after, it tries the next such word, and after the last
+one the text is as it was.
+Bound to M-/.
 .It Ic define-key
 Prompts the user for a named keymap (mode),
 a key, and an
