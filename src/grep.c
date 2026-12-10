@@ -93,7 +93,7 @@ grep(int f, int n)
 
 	(void)strlcpy(cprompt, "grep -n ", sizeof(cprompt));
 	if ((bufp = eread("Run grep: ", cprompt, NFILEN,
-	    EFDEF | EFNEW | EFCR)) == NULL)
+	    EFDEF | EFNEW | EFCR | EFCMD)) == NULL)
 		return (ABORT);
 	else if (bufp[0] == '\0')
 		return (FALSE);
@@ -116,8 +116,9 @@ compile_prompt(int f, const char *dir)
 	char	 cprompt[NFILEN], *bufp;
 
 	(void)strlcpy(cprompt, compile_last_command, sizeof(cprompt));
+	eread_dir(dir);
 	if ((bufp = eread("Compile command: ", cprompt, NFILEN,
-	    EFDEF | EFNEW | EFCR)) == NULL)
+	    EFDEF | EFNEW | EFCR | EFCMD)) == NULL)
 		return (ABORT);
 	else if (bufp[0] == '\0')
 		return (FALSE);
