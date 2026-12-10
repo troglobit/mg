@@ -1374,7 +1374,6 @@ static int
 shellcmdoutput(char* const cmd, char* const text, int len,
     struct buffer *bp, const char *dir)
 {
-	struct mgwin *wp;
 	struct line *tlp;
 	char	*argv[] = {NULL, "-c", cmd, NULL};
 	char	*shellp, cwd[NFILEN];
@@ -1388,15 +1387,12 @@ shellcmdoutput(char* const cmd, char* const text, int len,
 		dir = cwd;
 	if (bp == NULL) {
 		special = 1;
-		bp = bfind("*Shell Command Output*", TRUE);
-		bp->b_flag &= ~BFREADONLY;	/* disable read-only */
-		wp = popbuf(bp, WNONE);
-		if (wp == NULL || bclear(bp) != TRUE) {
+		bp = popbuffer("*Shell Command Output*", popmode("view"));
+		if (bp == NULL || popselect(bp) != TRUE) {
 			free(text);
 			return (FALSE);
 		}
-		curbp = bp;
-		curwp = wp;
+		bp->b_flag &= ~BFREADONLY;	/* disable read-only */
 	}
 
 	if (bp->b_flag & BFREADONLY) {

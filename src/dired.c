@@ -623,14 +623,13 @@ d_shell_command(int f, int n)
 {
 	char		 command[512], fname[PATH_MAX], *bufp;
 	struct buffer	*bp;
-	struct mgwin	*wp;
 	char		 sname[NFILEN], dir[NFILEN];
 
 	if (getbufcwd(dir, sizeof(dir)) != TRUE)
 		return (ABORT);
 
-	bp = bfind("*Shell Command Output*", TRUE);
-	if (bclear(bp) != TRUE)
+	bp = popbuffer("*Shell Command Output*", popmode("view"));
+	if (bp == NULL)
 		return (ABORT);
 
 	if (d_makename(curwp->w_dotp, fname, sizeof(fname)) != FALSE) {
@@ -648,10 +647,8 @@ d_shell_command(int f, int n)
 	if (d_exec(0, bp, dir, fname, "sh", "-c", command, NULL) != TRUE)
 		return (ABORT);
 
-	if ((wp = popbuf(bp, WNONE)) == NULL)
+	if (popselect(bp) != TRUE)
 		return (ABORT);	/* XXX - free the buffer?? */
-	curwp = wp;
-	curbp = wp->w_bufp;
 	return (TRUE);
 }
 
