@@ -1797,6 +1797,19 @@ from that file.
 Bind a key mapping in the local (topmost) mode.
 .It Ic local-unset-key
 Unbind a key mapping in the local (topmost) mode.
+.It Ic lock-file-mode
+Toggle lock file mode, which is off by default.
+With it the first change to a buffer locks its file: the link
+.Pa .#name
+is made next to it, pointing at the user, host and process that has it,
+in the form GNU Emacs uses.
+The lock is removed when the buffer is saved, or its changes are given
+up.
+A file locked by someone else can still be changed; a message says who
+has it.
+The lock of a process on this host that no longer runs is taken over.
+No file is locked with
+.Fl s .
 .It Ic m4-mode
 Toggle m4 mode, for configure.ac and other autoconf and m4 sources,
 which selects the m4 rules for syntax highlighting: dnl and #

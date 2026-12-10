@@ -217,6 +217,7 @@ static struct funmap functnames[] = {
 	{evalfile, "load", 1, NULL},
 	{localbind, "local-set-key", 1, NULL},
 	{localunbind, "local-unset-key", 1, NULL},
+	{lockmode, "lock-file-mode", 0, NULL},
 	{makebkfile, "make-backup-files", 0, NULL},
 	{make_dir, "make-directory", 1, NULL},
 	{markpara, "mark-paragraph", 1, NULL},

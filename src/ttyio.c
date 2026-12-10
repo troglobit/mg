@@ -232,6 +232,7 @@ panic(char *s)
 	else
 		panicking = 1;
 	autosave_all();
+	lock_exit();
 	ttmodes(FALSE);
 	ttclose();
 	(void) fputs("panic: ", stderr);

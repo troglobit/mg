@@ -23,6 +23,8 @@ All relevant changes to the project are documented in this file.
   it off with `xterm-mouse-mode`
 - Kills go to the terminal clipboard too, OSC 52.  Turn it off with
   `clipboard-mode`
+- New `lock-file-mode`: a changed buffer locks its file with `.#file`,
+  and a file someone else has locked is reported
 - Auto-save: unsaved changes go to `#file#` every 30 seconds and on a
   hangup, and the new `recover-this-file` reads them back
 - EditorConfig support: `.editorconfig` sets tabs or spaces, the tab

@@ -582,6 +582,7 @@ undo(int f, int n)
 				break;
 			case MODIFIED:
 				curbp->b_flag &= ~BFCHG;
+				autosave_forget(curbp);
 				break;
 			default:
 				break;

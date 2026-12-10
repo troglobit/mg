@@ -511,8 +511,10 @@ endoffile:
 		curwp->w_dotp = lforw(olp);
 	if (newname != NULL)
 		bp->b_flag |= BFCHG | BFBAK;	/* Need a backup.	 */
-	else
+	else {
 		bp->b_flag |= BFCHG;
+		lock_take(bp);
+	}
 	/*
 	 * If the insert was at the end of buffer, set lp1 to the end of
 	 * buffer line, and lp2 to the beginning of the newly inserted text.

@@ -56,6 +56,7 @@ autosave_forget(struct buffer *bp)
 {
 	char	 path[NFILEN];
 
+	lock_release(bp);
 	if ((bp->b_asave & BASFILE) &&
 	    asave_name(bp->b_fname, path, sizeof(path)))
 		(void)unlink(path);
@@ -136,6 +137,7 @@ autosave_check(void)
 {
 	if (asave_signal) {
 		autosave_all();
+		lock_exit();
 		compile_killall();
 		if (asave_signal != SIGHUP)
 			vttidy();
@@ -228,6 +230,7 @@ recoverfile(int f, int n)
 	}
 	curbp->b_flag |= BFCHG;
 	curbp->b_asave = BASFILE;
+	lock_take(curbp);
 	return (s);
 }
 

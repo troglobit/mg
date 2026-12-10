@@ -280,6 +280,8 @@ New features include, but are not limited to:
   `C-c p !` run dired and a shell command at its root
 * `M-/` completes the word before dot from the words in the buffers,
   `dabbrev-expand`
+* Lock files, `M-x lock-file-mode`: warns when someone else is editing
+  the file
 * Auto-save: unsaved changes are written to `#file#` every 30 seconds
   and when the terminal is lost, `M-x recover-this-file` reads them back
 * EditorConfig: a project's `.editorconfig` sets tabs or spaces, the

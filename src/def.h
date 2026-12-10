@@ -422,6 +422,7 @@ struct buffer {
 	int		 b_lines;	/* Number of lines in file	*/
 	char		 b_vc[40];	/* "Git-main", see vcstate()	 */
 	char		 b_asave;	/* Auto-save state, autosave.c	 */
+	char		 b_locked;	/* Has the lock on its file	 */
 };
 #define b_bufp	b_list.l_p.x_bp
 #define b_bname b_list.l_name
@@ -795,6 +796,12 @@ int		 dabbrev(int, int);
 /* editorconfig.c */
 int		 ecmode(int, int);
 void		 ec_apply(const char *);
+
+/* lock.c */
+int		 lockmode(int, int);
+void		 lock_take(struct buffer *);
+void		 lock_release(struct buffer *);
+void		 lock_exit(void);
 
 /* mouse.c */
 void		 mouse_init(void);
