@@ -1324,7 +1324,7 @@ piperegion(int f, int n)
 	}
 
 	if ((cmd = eread("Shell command on region: ", cmdbuf, sizeof(cmdbuf),
-	    EFNEW | EFCR)) == NULL || (cmd[0] == '\0'))
+	    EFNEW | EFCR | EFCMD)) == NULL || (cmd[0] == '\0'))
 		return (ABORT);
 
 	if ((text = regiontext(&len)) == NULL)
@@ -1363,8 +1363,9 @@ shellprompt(int n, const char *dir)
 	if (n > 1)
 		bp = curbp;
 
+	eread_dir(dir);
 	if ((cmd = eread("Shell command: ", cmdbuf, sizeof(cmdbuf),
-	    EFNEW | EFCR)) == NULL || (cmd[0] == '\0'))
+	    EFNEW | EFCR | EFCMD)) == NULL || (cmd[0] == '\0'))
 		return (ABORT);
 
 	return (shellcmdoutput(cmd, NULL, 0, bp, dir));

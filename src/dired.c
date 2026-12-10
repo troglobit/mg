@@ -640,7 +640,8 @@ d_shell_command(int f, int n)
 
 	command[0] = '\0';
 	(void)xbasename(sname, fname, NFILEN);
-	bufp = eread("! on %s: ", command, sizeof(command), EFNEW, sname);
+	bufp = eread("! on %s: ", command, sizeof(command), EFNEW | EFCMD,
+	    sname);
 	if (bufp == NULL)
 		return (ABORT);
 

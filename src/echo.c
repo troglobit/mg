@@ -211,6 +211,19 @@ eread_listed(const char *prefix)
 	return (listfn != NULL ? listfn(prefix) : NULL);
 }
 
+/* Where EFCMD looks up relative file names, see eread_dir(). */
+static const char	*cmddir;
+
+/*
+ * Have an eread() with EFCMD complete relative file names in dir, the
+ * directory of the buffer when NULL.
+ */
+void
+eread_dir(const char *dir)
+{
+	cmddir = dir;
+}
+
 /*
  * This is the general "read input from the echo line" routine.  The basic
  * idea is that the prompt string "prompt" is written to the echo line, and
@@ -634,6 +647,83 @@ mbidokey(int *c, int flag, int *cwin)
 }
 #endif /* ENABLE_IDO */
 
+/* What ends a file name in a shell command, and what needs a backslash. */
+#define CMDBREAK	" \t|&;<>()=\"'`"
+#define CMDQUOTE	" \t|&;<>()\"'`\\$*?[]{}#!"
+
+/*
+ * TAB at an EFCMD prompt: complete the file name before the cursor as
+ * far as the names that match agree, or list them when that adds
+ * nothing.  Returns what mbinsert() does.
+ */
+static int
+mbfile(const char *cwd, int *cwin)
+{
+	struct list	*lh, *list, *ml = NULL;
+	char	 name[NFILEN], add[2 * NFILEN], dir[NFILEN], *cp;
+	const char	*one = NULL;
+	size_t	 base, k, len, n = 0, same = 0;
+	int	 dots, i, nhits = 0;
+
+	for (i = mb.cpos; i > 0 && (strchr(CMDBREAK, mb.buf[i - 1]) == NULL ||
+	    (i > 1 && mb.buf[i - 2] == '\\')); i--)
+		;
+	/* relative names are looked up in the directory the command runs in */
+	dir[0] = '\0';
+	if (mb.buf[i] != '/' && mb.buf[i] != '~') {
+		if (cwd != NULL)
+			(void)strlcpy(dir, cwd, sizeof(dir));
+		else if (getbufcwd(dir, sizeof(dir)) != TRUE)
+			dir[0] = '\0';
+		if (dir[0] != '\0' && dir[strlen(dir) - 1] != '/')
+			(void)strlcat(dir, "/", sizeof(dir));
+	}
+	len = strlcpy(name, dir, sizeof(name));
+	for (; i < mb.cpos && len < sizeof(name) - 1; i++) {
+		if (mb.buf[i] == '\\' && i + 1 < mb.cpos)
+			i++;
+		name[len++] = mb.buf[i];
+	}
+	if (i < mb.cpos) {
+		dobeep();
+		return (TRUE);
+	}
+	name[len] = '\0';
+	cp = strrchr(name, '/');
+	base = cp != NULL ? cp + 1 - name : 0;
+	dots = name[base] == '.';	/* dot files only when asked for */
+
+	list = make_file_list(name);
+	for (lh = list; lh != NULL; lh = lh->l_next) {
+		if (!dots && lh->l_name[base] == '.')
+			continue;
+		if (nhits++ == 0) {
+			one = lh->l_name;
+			same = strlen(one);
+		}
+		for (k = 0; k < same && one[k] == lh->l_name[k]; k++)
+			;
+		same = k;
+	}
+	for (; len < same && n < sizeof(add) - 3; len++) {
+		if (strchr(CMDQUOTE, one[len]) != NULL)
+			add[n++] = '\\';
+		add[n++] = one[len];
+	}
+	if (nhits == 1 && n > 0 && add[n - 1] != '/')
+		add[n++] = ' ';
+	if (n == 0 && nhits > 1) {
+		for (lh = list; lh != NULL; lh = lh->l_next)
+			if (dots || lh->l_name[base] != '.')
+				(void)list_push(&ml, lh->l_name + base);
+		complt_show(ml);
+		*cwin = TRUE;
+	} else if (n == 0)
+		dobeep();
+	free_file_list(list);
+	return (mbinsert(add, n));
+}
+
 /*
  * What was typed at earlier prompts, newest last, one list per kind
  * of prompt: commands, buffers and files by their flag, any other
@@ -869,6 +959,7 @@ veread(const char *fp, char *buf, size_t nbuf, int flag, va_list ap)
 	int	 cplflag;		/* display completion list */
 	PF	 funct;
 	int	 cwin = FALSE;		/* completion list created */
+	const char	*dir = cmddir;	/* for EFCMD, see eread_dir() */
 	struct buffer	*bp;			/* completion list buffer */
 	struct mgwin	*wp;			/* window for compl list */
 	char	*ret;			/* return value */
@@ -879,6 +970,7 @@ veread(const char *fp, char *buf, size_t nbuf, int flag, va_list ap)
 
 	static char emptyval[] = "";	/* XXX hackish way to return err msg*/
 
+	cmddir = NULL;
 	if (inmacro) {
 		if (buf == NULL) {
 			if ((buf = malloc(maclcur->l_used + 1)) == NULL)
@@ -1038,6 +1130,13 @@ veread(const char *fp, char *buf, size_t nbuf, int flag, va_list ap)
 		case CCHR('Q'):			/* quote next */
 			y = mbinsertc(getkey(FALSE));
 			break;
+
+		case CCHR('I'):
+			if ((flag & EFCMD) != 0) {
+				y = mbfile(dir, &cwin);
+				break;
+			}
+			/* fallthrough */
 
 		default:			/* as bound in the editor */
 #ifdef ENABLE_IDO

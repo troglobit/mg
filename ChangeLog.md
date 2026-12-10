@@ -11,6 +11,7 @@ All relevant changes to the project are documented in this file.
 - `M-q` in a Markdown table aligns its columns
 - `M-RET` in `markdown-mode` starts a new list item
 - `q` closes the `*Shell Command Output*` buffer
+- TAB completes file names in the `shell-command` prompts
 
 
 [v4.8][] - 2026-11-30

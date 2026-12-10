@@ -195,6 +195,7 @@ typedef int	(*PF)(int, int);	/* generally useful type */
 #define EFFILE	0x0004		/* " files (maybe someday)	 */
 #define EFLIST	0x0080		/* Autocomplete a list, eread_list() */
 #define EFAUTO	0x0087		/* Some autocompletion on	 */
+#define EFCMD	0x0100		/* TAB completes the file name at dot */
 #define EFNEW	0x0008		/* New prompt.			 */
 #define EFCR	0x0010		/* Echo CR at end; last read.	 */
 #define EFDEF	0x0020		/* buffer contains default args	 */
@@ -656,6 +657,7 @@ char		*eread(const char *, char *, size_t, int, ...)
 				__attribute__((__format__ (printf, 1, 5)));
 void		 eread_list(struct list *(*)(const char *));
 struct list	*eread_listed(const char *);
+void		 eread_dir(const char *);
 int		 getxtra(struct list *, struct list *, int, int);
 void		 free_file_list(struct list *);
 int		 list_push(struct list **, const char *);
