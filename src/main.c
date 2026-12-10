@@ -229,7 +229,9 @@ main(int argc, char **argv)
 		extern void autorevert_init(void);
 		extern void vc_init(void);
 		extern void project_init(void);
+		extern void conflict_init(void);
 
+		conflict_init();
 #ifdef ENABLE_AUTOREVERT
 		autorevert_init();
 #endif

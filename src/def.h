@@ -761,6 +761,9 @@ void		 syn_annotate(const struct syntax *);
 #define MAIL_SUBJECT	"*** SUBJECT HERE ***"
 #define MAIL_BLURB	"*** BLURB HERE ***"
 
+/* conflict.c */
+int		 conflict_marker(const struct line *);
+
 /* dabbrev.c */
 int		 dabbrev(int, int);
 

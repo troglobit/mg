@@ -607,6 +607,9 @@ synline(struct line *lp)
 	if (lp != vsyn.nextlp)
 		vsyn.incom = syn_state(vsyn.sy, vsyn.bp, lp);
 	vsyn.incom = syn_parse(vsyn.sy, lp, vsyn.incom, vsyn.attr);
+	/* a merge conflict marker stands out in any language */
+	if (conflict_marker(lp))
+		memset(vsyn.attr, SYN_HEADING, llength(lp));
 	vsyn.nextlp = lforw(lp);
 	return (vsyn.attr);
 }

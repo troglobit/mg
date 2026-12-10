@@ -280,6 +280,9 @@ New features include, but are not limited to:
   `C-c p !` run dired and a shell command at its root
 * `M-/` completes the word before dot from the words in the buffers,
   `dabbrev-expand`
+* Merge conflicts: the markers are highlighted, `C-c ^ n` and `C-c ^ p`
+  move between conflicts, `C-c ^ u`, `C-c ^ l` and `C-c ^ a` keep the
+  upper text, the lower text, or both
 * Clipboard mode, `M-x clipboard-mode`: a kill also goes to the clipboard
   of the terminal, with OSC 52, also from a remote session
 * `M-;` comments code out and back in, `comment-dwim`, with the comment

@@ -393,6 +393,16 @@ set-mark-command
 beginning-of-line
 .It C-b, Left
 backward-char
+.It C-c ^ a
+smerge-keep-all
+.It C-c ^ l
+smerge-keep-lower
+.It C-c ^ n
+smerge-next
+.It C-c ^ p
+smerge-prev
+.It C-c ^ u
+smerge-keep-upper
 .It C-c p \&!
 project-shell-command
 .It C-c p D
@@ -2228,6 +2238,36 @@ If only one window is present, this command has no effect.
 .It Ic shrink-window-horizontally
 Narrow the current window, giving the columns to the window beside
 it.
+.It Ic smerge-keep-all
+Resolve the merge conflict dot is in by keeping all of its text: the
+marker lines go, the
+.Ql <<<<<<< ,
+.Ql =======
+and
+.Ql >>>>>>>
+that git leaves in a file, and with diff3 the
+.Ql |||||||\&
+too.
+Bound to C-c ^ a.
+.It Ic smerge-keep-lower
+Resolve the merge conflict dot is in by keeping its lower text, between
+.Ql =======
+and
+.Ql >>>>>>> .
+Bound to C-c ^ l.
+.It Ic smerge-keep-upper
+Resolve the merge conflict dot is in by keeping its upper text, under
+the
+.Ql <<<<<<< .
+Bound to C-c ^ u.
+.It Ic smerge-next
+Move to the next merge conflict in the buffer.
+The marker lines of a conflict are highlighted in a buffer with
+syntax highlighting.
+Bound to C-c ^ n.
+.It Ic smerge-prev
+Move to the merge conflict before dot.
+Bound to C-c ^ p.
 .It Ic sort-lines
 Sort the lines in the region, byte by byte as
 .Xr sort 1
