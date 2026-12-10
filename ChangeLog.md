@@ -28,6 +28,11 @@ All relevant changes to the project are documented in this file.
 - Merge conflict markers are highlighted, and the new `smerge-` commands
   on `C-c ^` move between conflicts and resolve them
 
+### Fixes
+
+- Commands a mode adds to `delete-selection-mode`, like `}` in C mode,
+  replace the active region
+
 
 [v4.8][] - 2026-11-30
 ---------------------
