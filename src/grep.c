@@ -405,8 +405,9 @@ compile_output(void)
 /*
  * Whether lp, a line of a compile buffer, is a location: "file:line:"
  * with the file relative to the buffer's directory, indented or not,
- * as go test indents its lines.  The file is from *fs to *fe, the
- * line number, with a ":column" after it, up to *ne.
+ * as go test indents its lines, or "file: line 12:" as sshd -t has
+ * it.  The file is from *fs to *fe, the line number, with a ":column"
+ * after it, up to *ne.
  */
 int
 compile_span(const struct line *lp, int *fs, int *fe, int *ne)
@@ -417,11 +418,13 @@ compile_span(const struct line *lp, int *fs, int *fe, int *ne)
 		;
 	for (*fs = i; i < len && lgetc(lp, i) != ':'; i++)
 		;
-	if (i == *fs || i + 1 >= len || !isdigit(lgetc(lp, i + 1)))
+	*fe = i++;
+	if (i + 6 < len && memcmp(ltext(lp) + i, " line ", 6) == 0)
+		i += 6;
+	if (*fe == *fs || i >= len || !isdigit(lgetc(lp, i)))
 		return (FALSE);
-	*fe = i;
-	for (i++; i < len && isdigit(lgetc(lp, i)); i++)
-		;
+	while (i < len && isdigit(lgetc(lp, i)))
+		i++;
 	if (i < len && lgetc(lp, i) != ':')
 		return (FALSE);
 	if (i + 1 < len && isdigit(lgetc(lp, i + 1)))
@@ -445,7 +448,9 @@ compile_loc(struct line *lp, char *path, size_t len, int *lineno)
 		return (FALSE);
 	memcpy(fname, ltext(lp) + fs, fe - fs);
 	fname[fe - fs] = '\0';
-	for (*lineno = 0, i = fe + 1; i < ne && isdigit(lgetc(lp, i)); i++) {
+	for (i = fe + 1; i < ne && !isdigit(lgetc(lp, i)); i++)
+		;
+	for (*lineno = 0; i < ne && isdigit(lgetc(lp, i)); i++) {
 		if (*lineno > INT_MAX / 10 - 1)
 			return (FALSE);
 		*lineno = *lineno * 10 + lgetc(lp, i) - '0';

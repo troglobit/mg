@@ -71,7 +71,9 @@ shown in the
 buffer, where
 .Ic next-error
 steps through lines of the form
-.Dq file:line: .
+.Dq file:line:
+or
+.Dq file: line 12: .
 .Ic keyboard-quit
 stops a check that hangs.
 .Pp
@@ -1952,7 +1954,9 @@ or an
 list from
 .Ic find-tag
 or cscope.
-A location is a line that starts with file:line:, indented or not.
+A location is a line that starts with file:line:, or with
+.Dq file: line 12: ,
+indented or not.
 In the list itself, RET goes to the location on its line, and q
 closes its window, keeping the list for
 .Ic next-error .

@@ -21,6 +21,7 @@ All relevant changes to the project are documented in this file.
   accepts the new text, also with `-s -S`
 - New `find-file-at-point`, on `C-c C-o` and control-click, follows a
   Markdown link, URL or `file:line`, and `M-,` goes back
+- `next-error` also takes `file: line 12:`, the form of `sshd -t`
 - URLs are underlined and made terminal hyperlinks, OSC 8
 - Bracketed paste: text pasted into the terminal is inserted as it is,
   not re-indented, and undone in one step
