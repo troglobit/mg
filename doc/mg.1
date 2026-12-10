@@ -1088,7 +1088,11 @@ See
 .Ic rectangle-mark-mode
 for what the rectangle is.
 .It Ic clipboard-mode
-Toggle clipboard mode, where every kill, and what
+Toggle clipboard mode, which is on by default, except with
+.Fl s
+or
+.Fl S .
+With it every kill, and what
 .Ic copy-region-as-kill
 saves, also goes to the clipboard of the terminal, so it can be pasted
 in another program, also from a remote session.

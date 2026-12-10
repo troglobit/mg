@@ -277,7 +277,13 @@ yank(int f, int n)
  */
 #define CLIPMAX	74994		/* 99992 bytes in base64, what xterm takes */
 
-static int	 clipboard = FALSE;
+static int	 clipboard;
+
+void
+clip_init(void)
+{
+	clipboard = !secure && !singlefile && !batch;
+}
 
 int
 clipmode(int f, int n)

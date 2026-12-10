@@ -556,6 +556,7 @@ int		 killline(int, int);
 int		 yank(int, int);
 int		 clipmode(int, int);
 void		 clipsend(void);
+void		 clip_init(void);
 
 /* window.c X */
 struct mgwin	*new_window(struct buffer *);

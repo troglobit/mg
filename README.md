@@ -290,7 +290,7 @@ New features include, but are not limited to:
 * Bracketed paste: pasted text goes in as it is, not re-indented, as
   one undo
 * Mouse: click to move, drag to mark, wheel to scroll
-* Clipboard mode, `M-x clipboard-mode`: a kill also goes to the clipboard
+* Clipboard: a kill also goes to the clipboard
   of the terminal, with OSC 52, also from a remote session
 * `M-;` comments code out and back in, `comment-dwim`, with the comment
   syntax of the buffer's mode
