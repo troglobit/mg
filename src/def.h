@@ -767,6 +767,10 @@ int		 conflict_marker(const struct line *);
 /* dabbrev.c */
 int		 dabbrev(int, int);
 
+/* editorconfig.c */
+int		 ecmode(int, int);
+void		 ec_apply(const char *);
+
 /* register.c */
 int		 pointtoreg(int, int);
 int		 jumptoreg(int, int);

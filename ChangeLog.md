@@ -16,6 +16,8 @@ All relevant changes to the project are documented in this file.
 - New `dabbrev-expand` on `M-/` completes the word before dot from
   the words in the buffers
 - New `clipboard-mode` sends each kill to the terminal clipboard, OSC 52
+- EditorConfig support: `.editorconfig` sets tabs or spaces, the tab
+  width and the fill column, `editorconfig-mode` turns it off
 - Merge conflict markers are highlighted, and the new `smerge-` commands
   on `C-c ^` move between conflicts and resolve them
 

@@ -250,6 +250,7 @@ readin(char *fname)
 	}
 
 	automode(fname);
+	ec_apply(fname);
 	vcstate(curbp);
 
 	/* no change */

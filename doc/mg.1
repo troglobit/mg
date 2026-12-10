@@ -1249,6 +1249,23 @@ Set all characters in the region to lower case.
 Set characters to lower case, starting at the dot, and ending
 .Va n
 words away.
+.It Ic editorconfig-mode
+Toggle EditorConfig mode, which is on by default.
+When a file is read, the
+.Pa .editorconfig
+files in its directory and the directories above it, up to one with
+.Ql root = true ,
+set the buffer up: indent_style turns
+.Ic no-tab-mode
+on or off, indent_size and tab_width set the tab width, and
+max_line_length the fill column.
+The sections are matched against the name of the file with the
+EditorConfig globs, the nearest file counts over those above it, and
+the other properties are ignored.
+The files are not read with
+.Fl s
+or
+.Fl S .
 .It Ic emacs-version
 Return an
 .Nm

@@ -143,6 +143,7 @@ static struct funmap functnames[] = {
 	{timetoggle, "display-time-mode", 0, NULL},
 	{lowerregion, "downcase-region", 0, NULL},
 	{lowerword, "downcase-word", 1, NULL},
+	{ecmode, "editorconfig-mode", 0, NULL},
 	{showversion, "emacs-version", 0, NULL},
 	{showversion, "version", 0, NULL},
 	{finishmacro, "end-kbd-macro", 0, NULL},

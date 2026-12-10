@@ -280,6 +280,8 @@ New features include, but are not limited to:
   `C-c p !` run dired and a shell command at its root
 * `M-/` completes the word before dot from the words in the buffers,
   `dabbrev-expand`
+* EditorConfig: a project's `.editorconfig` sets tabs or spaces, the
+  tab width and the fill column of its files
 * Merge conflicts: the markers are highlighted, `C-c ^ n` and `C-c ^ p`
   move between conflicts, `C-c ^ u`, `C-c ^ l` and `C-c ^ a` keep the
   upper text, the lower text, or both
