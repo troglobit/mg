@@ -150,6 +150,7 @@ mouseevent(int f, int n)
 void
 mouse_init(void)
 {
+	mouse_on = !secure && !singlefile && !batch;
 	funmap_add(mousemode, "xterm-mouse-mode", 0);
 	funmap_add(mouseevent, "mouse-event", 0);
 	dobindkey(fundamental_map, "mouse-event", "\\e[<");

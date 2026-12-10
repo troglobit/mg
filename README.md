@@ -289,8 +289,7 @@ New features include, but are not limited to:
   upper text, the lower text, or both
 * Bracketed paste: pasted text goes in as it is, not re-indented, as
   one undo
-* Mouse, `M-x xterm-mouse-mode`: click to move, drag to mark, wheel to
-  scroll
+* Mouse: click to move, drag to mark, wheel to scroll
 * Clipboard mode, `M-x clipboard-mode`: a kill also goes to the clipboard
   of the terminal, with OSC 52, also from a remote session
 * `M-;` comments code out and back in, `comment-dwim`, with the comment
