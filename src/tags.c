@@ -448,6 +448,16 @@ markpos(void)
 	return (s);
 }
 
+/* Push where dot is onto the tag stack, for pop-tag-mark to go back. */
+void
+tagmark(void)
+{
+	struct tagpos	*s;
+
+	if ((s = markpos()) != NULL)
+		SLIST_INSERT_HEAD(&shead, s, entry);
+}
+
 /*
  * Free an entry for the tag stack.
  */

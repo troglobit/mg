@@ -290,6 +290,8 @@ New features include, but are not limited to:
 * Merge conflicts: the markers are highlighted, `C-c ^ n` and `C-c ^ p`
   move between conflicts, `C-c ^ u`, `C-c ^ l` and `C-c ^ a` keep the
   upper text, the lower text, or both
+* Follow links, `C-c C-o` or control-click: Markdown links to files and
+  headings, URLs, and `file:line` anywhere, with `M-,` to go back
 * Bracketed paste: pasted text goes in as it is, not re-indented, as
   one undo
 * Mouse: click to move, drag to mark, wheel to scroll

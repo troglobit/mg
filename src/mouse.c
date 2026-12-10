@@ -19,6 +19,7 @@
 
 #define MOUSE_WHEEL	64	/* button bits: a wheel, with 1 for down */
 #define MOUSE_MOVE	32	/* the mouse moved, a button held */
+#define MOUSE_FOLLOW	(8 | 16)	/* with meta or control held */
 #define MOUSE_LINES	3	/* lines a notch of the wheel scrolls */
 
 static int	 mouse_on;
@@ -133,9 +134,13 @@ mouseevent(int f, int n)
 			mouse_dot(wp, row, col);
 		curwp = wp;
 		curbp = wp->w_bufp;
-		if (text)
+		presswp = NULL;
+		if (text && (num[0] & MOUSE_FOLLOW))
+			return (ffap(FFRAND, 1));
+		if (text) {
 			isetmark();
-		presswp = text ? wp : NULL;
+			presswp = wp;
+		}
 	} else if (wp == presswp && wp == curwp && text) {
 		mouse_dot(wp, row, col);
 		if (wp->w_dotp != wp->w_markp || wp->w_doto != wp->w_marko) {

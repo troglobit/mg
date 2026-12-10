@@ -17,6 +17,8 @@ All relevant changes to the project are documented in this file.
   the words in the buffers
 - New option `-c command`: a save is written only when the command
   accepts the new text, also with `-s -S`
+- New `find-file-at-point`, on `C-c C-o` and control-click, follows a
+  Markdown link, URL or `file:line`, and `M-,` goes back
 - Bracketed paste: text pasted into the terminal is inserted as it is,
   not re-indented, and undone in one step
 - Mouse support: click to move, drag to mark, wheel to scroll.  Turn

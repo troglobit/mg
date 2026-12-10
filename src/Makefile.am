@@ -11,7 +11,7 @@ mg_SOURCES       = autosave.c basic.c bell.c buffer.c check.c cinfo.c conflict.c
 		   display.c echo.c						\
 		   extend.c file.c fileio.c funmap.c interpreter.c		\
 		   kbd.c keymap.c line.c macro.c main.c match.c		\
-		   lock.c modes.c mouse.c paste.c						\
+		   link.c lock.c modes.c mouse.c paste.c						\
 		   paragraph.c rect.c region.c register.c search.c spawn.c	\
 		   tty.c ttyio.c ttykbd.c					\
 		   ttydef.h undo.c utf8.c util.c version.c window.c word.c	\

@@ -1405,6 +1405,30 @@ First check if the file can be found
 in another buffer; if it is there, just switch to that buffer.
 If the file cannot be found, create a new buffer, read in the
 file from disk, and switch to the new buffer.
+.It Ic find-file-at-point
+Go where the text at dot points.
+In a Markdown link,
+.Ql [text](target)
+or
+.Ql <target> ,
+that is its target, and elsewhere the word at dot.
+A URL, or a picture or PDF file, is handed to
+.Xr xdg-open 1 ,
+unless in secure mode.
+.Ql #heading
+goes to that heading of the buffer, named the way Markdown names it in
+a link: in lower case, with hyphens for blanks and no punctuation.
+Anything else is a file, relative to the directory of the buffer.
+It can carry a line, as in
+.Ql file:12
+or
+.Ql file: line 12 ,
+and a
+.Ql #heading
+of its own.
+.Ic pop-tag-mark
+goes back to where it was run.
+A click with the control or meta key held runs it where the click is.
 .It Ic find-file-read-only
 Same as find-file, except the new buffer is set to read-only.
 .It Ic find-alternate-file
@@ -2672,6 +2696,8 @@ a click of the left button selects the window under it and moves dot
 there, dragging marks the region between where the button was pressed
 and where it was let go, and the wheel scrolls the window under it
 three lines at a time.
+A click with the control or meta key held follows what is there, see
+.Ic find-file-at-point .
 The terminal's own selection is then reached with the shift key held,
 in most terminals.
 .It Ic yank

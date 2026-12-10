@@ -797,6 +797,10 @@ int		 dabbrev(int, int);
 int		 ecmode(int, int);
 void		 ec_apply(const char *);
 
+/* link.c */
+void		 link_init(void);
+int		 ffap(int, int);
+
 /* lock.c */
 int		 lockmode(int, int);
 void		 lock_take(struct buffer *);
@@ -921,6 +925,11 @@ int		 xrefadd(const char *, const char *, int, const char *,
 int		 xreflist(const char *, const char *);
 int		 xrefstep(int, int);
 int 		 poptag(int, int);
+#ifdef ENABLE_CTAGS
+void		 tagmark(void);
+#else
+static inline void tagmark(void) { }
+#endif
 int		 tagsvisit(int, int);
 int		 curtoken(int, int, char *);
 struct list	*complete_tag_list(const char *);
