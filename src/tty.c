@@ -133,7 +133,16 @@ ttinit(void)
 		/* smcup may leave the cursor hidden */
 		putpad(cursor_normal, 1);
 
+	ttmodes(TRUE);
 	ttresize();
+}
+
+/* Turn on, or off, what mg asks of the terminal beyond terminfo. */
+void
+ttmodes(int on)
+{
+	mouse_tty(on);
+	paste_tty(on);
 }
 
 /*
@@ -160,7 +169,7 @@ ttreinit(void)
 		/* show the cursor */
 		putpad(cursor_normal, 1);
 
-	mouse_tty(TRUE);
+	ttmodes(TRUE);
 	ttresize();
 }
 
@@ -174,7 +183,7 @@ void
 tttidy(void)
 {
 	ttykeymaptidy();
-	mouse_tty(FALSE);
+	ttmodes(FALSE);
 
 	/* set the term back to normal mode */
 	if (exit_ca_mode)

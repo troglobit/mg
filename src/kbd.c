@@ -28,8 +28,8 @@ char	 prompt[PROMPTL] = "", *promptp = prompt;
 static int mgwrap(PF, int, int);
 
 static int		 use_metakey = FALSE;
-static int		 pushed = FALSE;
-static int		 pushedc;
+static int		 pushed;		/* keys pushed back */
+static int		 pushedc[8];	/* the next to read last */
 
 struct map_element	*ele;
 struct key 		 key;
@@ -69,10 +69,9 @@ void
 ungetkey(int c)
 {
 	if (use_metakey && pushed && c == CCHR('['))
-		pushedc |= METABIT;
-	else
-		pushedc = c;
-	pushed = TRUE;
+		pushedc[pushed - 1] |= METABIT;
+	else if (pushed < (int)NELEMS(pushedc))
+		pushedc[pushed++] = c;
 }
 
 /*
@@ -84,8 +83,36 @@ ungetkey(int c)
 void
 ungetesc(void)
 {
-	if (ttwait(300) == FALSE)
+	if (pushed || ttwait(300) == FALSE)
 		ungetkey(CCHR('['));
+}
+
+/*
+ * After an ESC in such a loop: whether it began one of the marks the
+ * terminal puts around what is pasted, see paste.c, PASTE_START before
+ * it or PASTE_END after.  The mark is read and dropped; other keys are
+ * pushed back.
+ */
+int
+ungetpaste(void)
+{
+	static const char	start[] = "[200~", end[] = "[201~";
+	int	 c[sizeof(start) - 1], i, n = 0;
+
+	if (pushed)
+		return (FALSE);
+	while (n < (int)NELEMS(c) && ttwait(0) == FALSE) {
+		c[n] = ttgetc();
+		if (c[n] != start[n] && c[n] != end[n]) {
+			n++;
+			break;
+		}
+		if (++n == (int)NELEMS(c))
+			return (c[3] == '0' ? PASTE_START : PASTE_END);
+	}
+	for (i = n; i-- > 0; )
+		ungetkey(c[i]);
+	return (FALSE);
 }
 
 /*
@@ -172,10 +199,9 @@ getkey(int flag)
 		else
 			idle();
 	}
-	if (pushed) {
-		c = pushedc;
-		pushed = FALSE;
-	} else
+	if (pushed)
+		c = pushedc[--pushed];
+	else
 		c = ttgetc();
 
 	if (bs_map) {
@@ -185,8 +211,7 @@ getkey(int flag)
 			c = CCHR('H');
 	}
 	if (use_metakey && (c & METABIT)) {
-		pushedc = c & ~METABIT;
-		pushed = TRUE;
+		ungetkey(c & ~METABIT);
 		c = CCHR('[');
 	}
 	if (flag && promptp < &prompt[PROMPTL - 5]) {

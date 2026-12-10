@@ -462,6 +462,7 @@ struct undo_rec {
 /* tty.c X */
 void		 ttinit(void);
 void		 ttreinit(void);
+void		 ttmodes(int);
 void		 tttidy(void);
 void		 ttmove(int, int);
 void		 tteeol(void);
@@ -697,6 +698,9 @@ int		 do_meta(int, int);
 int		 bsmap(int, int);
 void		 ungetkey(int);
 void		 ungetesc(void);
+#define PASTE_START	1	/* ungetpaste() */
+#define PASTE_END	2
+int		 ungetpaste(void);
 int		 getkey(int);
 int		 doin(void);
 int		 rescan(int, int);
@@ -796,6 +800,14 @@ void		 mouse_init(void);
 void		 mouse_tty(int);
 void		 mouse_skip(void);
 int		 mouseevent(int, int);
+
+/* paste.c */
+void		 paste_init(void);
+void		 paste_tty(int);
+char		*paste_read(size_t *);
+int		 paste_drop(void);
+size_t		 paste_line(const char *, size_t, size_t *);
+int		 bracketed_paste(int, int);
 
 /* register.c */
 int		 pointtoreg(int, int);

@@ -239,6 +239,7 @@ main(int argc, char **argv)
 
 		conflict_init();
 		mouse_init();
+		paste_init();
 #ifdef ENABLE_AUTOREVERT
 		autorevert_init();
 #endif

@@ -209,6 +209,8 @@ isearch(int dir)
 
 		switch (c = getkey(FALSE)) {
 		case CCHR('['):
+			if (ungetpaste() != FALSE)
+				break;
 			ungetesc();
 			/* FALLTHRU */
 		case CCHR('M'):

@@ -1001,6 +1001,16 @@ is used as its own match.
 Can be used in the startup file with the
 .Ic global-set-key
 command.
+.It Ic bracketed-paste
+Insert what is pasted into the terminal, which
+.Nm
+asks to send it apart from what is typed.
+The text goes in as it is, without the indentation and other work its
+characters do as keys, replaces the active region, and is one change
+to undo.
+At a prompt the first line of it is inserted, and an incremental
+search takes it as typed.
+The terminal runs this command; it is not meant for a key.
 .It Ic bsmap-mode
 Toggle bsmap mode, where DEL and C-h are swapped.  This may be needed on
 some systems if the backspace key doesn't work correctly.

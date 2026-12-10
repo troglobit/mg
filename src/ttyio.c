@@ -232,7 +232,7 @@ panic(char *s)
 	else
 		panicking = 1;
 	autosave_all();
-	mouse_tty(FALSE);
+	ttmodes(FALSE);
 	ttclose();
 	(void) fputs("panic: ", stderr);
 	(void) fputs(s, stderr);

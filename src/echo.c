@@ -87,6 +87,8 @@ eyorn(const char *sp)
 			eerase();
 			return (ctrlg(FFRAND, 1));
 		}
+		if (s == CCHR('[') && paste_drop())
+			continue;
 		ewprintf("Please answer y or n.  %s? (y or n) ", sp);
 	}
 	/* NOTREACHED */
@@ -126,6 +128,8 @@ eynorr(const char *sp)
 			eerase();
 			return (ctrlg(FFRAND, 1));
 		}
+		if (s == CCHR('[') && paste_drop())
+			continue;
 		ewprintf("Please answer y, n or r.");
 	}
 	/* NOTREACHED */
@@ -439,6 +443,21 @@ mbinsert(const char *s, int n)
 		eputc(mb.buf[mb.cpos++]);
 	mbredraw();
 	return (TRUE);
+}
+
+/* What is pasted goes on the line too, its first line of it. */
+static int
+mbpaste(void)
+{
+	char	*buf;
+	size_t	 len, skip;
+	int	 s;
+
+	if ((buf = paste_read(&len)) == NULL)
+		return (ABORT);
+	s = mbinsert(buf, paste_line(buf, len, &skip));
+	free(buf);
+	return (s);
 }
 
 static int
@@ -901,6 +920,8 @@ mbcommand(PF funct, int c)
 		return (mbinsertc(c));
 	if (funct == yank)
 		return (mbyank());
+	if (funct == bracketed_paste)
+		return (mbpaste());
 	if (funct == backchar)
 		mbleft();
 	else if (funct == forwchar)
