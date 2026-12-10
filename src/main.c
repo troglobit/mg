@@ -198,6 +198,7 @@ main(int argc, char **argv)
 
 	maps_init();		/* Keymaps and modes.		*/
 	funmap_init();		/* Functions.			*/
+	autosave_init();
 
 #ifdef  MGLOG
 	if (!mgloginit())
@@ -548,6 +549,7 @@ quit(int f, int n)
 	if (s == FALSE
 	    || eyesno("Modified buffers exist; really exit") == TRUE) {
 		compile_killall();
+		autosave_exit();
 		vttidy();
 #ifdef ENABLE_CTAGS
 		closetags();

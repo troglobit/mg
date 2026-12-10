@@ -195,11 +195,12 @@ ttgetc(void)
 	do {
 		ret = read(STDIN_FILENO, &c, 1);
 		if (ret == -1 && errno == EINTR) {
+			autosave_check();
 			if (winch_flag) {
 				redraw(0, 0);
 				winch_flag = 0;
 			}
-		} else if (ret == -1 && errno == EIO)
+		} else if (ret == 0 || (ret == -1 && errno == EIO))
 			panic("lost stdin");
 		else if (ret == 1)
 			break;
@@ -227,9 +228,10 @@ panic(char *s)
 	static int panicking = 0;
 
 	if (panicking)
-		return;
+		_exit(1);	/* the terminal is gone too */
 	else
 		panicking = 1;
+	autosave_all();
 	ttclose();
 	(void) fputs("panic: ", stderr);
 	(void) fputs(s, stderr);
@@ -262,6 +264,7 @@ ttpoll(struct pollfd *pfd, int n, int msec)
 	int	 r;
 
 	while ((r = poll(pfd, n, msec)) == -1 && errno == EINTR) {
+		autosave_check();
 		if (winch_flag) {
 			redraw(0, 0);
 			winch_flag = 0;

@@ -421,6 +421,7 @@ struct buffer {
 	int		 b_markline;	/* Line number of mark */
 	int		 b_lines;	/* Number of lines in file	*/
 	char		 b_vc[40];	/* "Git-main", see vcstate()	 */
+	char		 b_asave;	/* Auto-save state, autosave.c	 */
 };
 #define b_bufp	b_list.l_p.x_bp
 #define b_bname b_list.l_name
@@ -760,6 +761,18 @@ void		 syn_annotate(const struct syntax *);
 /* what git format-patch --cover-letter leaves for the subject and blurb */
 #define MAIL_SUBJECT	"*** SUBJECT HERE ***"
 #define MAIL_BLURB	"*** BLURB HERE ***"
+
+/* autosave.c */
+int		 autosavemode(int, int);
+int		 recoverfile(int, int);
+void		 autosave_init(void);
+void		 autosave_changed(struct buffer *);
+void		 autosave_forget(struct buffer *);
+void		 autosave_all(void);
+int		 autosave_wait(void);
+void		 autosave_check(void);
+void		 autosave_exit(void);
+void		 autosave_notice(const char *);
 
 /* conflict.c */
 int		 conflict_marker(const struct line *);

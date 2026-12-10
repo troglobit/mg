@@ -171,6 +171,7 @@ lchange(int flag)
 		flag |= WFMODE;
 		curbp->b_flag |= BFCHG;
 	}
+	autosave_changed(curbp);
 	for (wp = wheadp; wp != NULL; wp = wp->w_wndp) {
 		if (wp->w_bufp == curbp) {
 			wp->w_rflag |= flag;

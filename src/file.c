@@ -255,6 +255,7 @@ readin(char *fname)
 
 	/* no change */
 	curbp->b_flag &= ~BFCHG;
+	autosave_forget(curbp);
 
 	/*
 	 * Set the buffer READONLY flag if any of following are true:
@@ -297,6 +298,7 @@ readin(char *fname)
 	}
 
 	undo_add_modified();
+	autosave_notice(fname);
 	return (status);
 }
 
@@ -557,6 +559,7 @@ static void
 saved(struct buffer *bp)
 {
 	(void)fupdstat(bp);
+	autosave_forget(bp);
 	bp->b_flag &= ~(BFCHG | BFBAK);
 	vcstate(bp);
 	upmodes(bp);
@@ -607,6 +610,7 @@ filewrite(int f, int n)
 	/* old attributes are no longer current */
 	bzero(&curbp->b_fi, sizeof(curbp->b_fi));
 	if ((s = writeout(&ffp, curbp, adjfname)) == TRUE) {
+		autosave_forget(curbp);
 		(void)strlcpy(curbp->b_fname, adjfname, sizeof(curbp->b_fname));
 		if (getbufcwd(curbp->b_cwd, sizeof(curbp->b_cwd)) != TRUE)
 			(void)strlcpy(curbp->b_cwd, "/", sizeof(curbp->b_cwd));

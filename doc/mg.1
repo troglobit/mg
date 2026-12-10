@@ -890,6 +890,21 @@ To follow every log file as well:
 .Bd -literal -offset indent
 auto-execute *.log auto-revert-tail-mode
 .Ed
+.It Ic auto-save-mode
+Toggle auto-save mode, which is on by default.
+A buffer with unsaved changes is written to the file
+.Pa #name#
+next to its own, 30 seconds after the first change and when
+.Nm
+is about to die: on a hangup or a termination signal, or when the
+terminal is lost.
+The file is removed when the buffer is saved, or its changes are
+given up.
+When one is left behind, visiting the file says so, and
+.Ic recover-this-file
+reads it back.
+Nothing is auto-saved with
+.Fl s .
 .It Ic back-to-indentation
 Move the dot to the first non-whitespace character on the current line.
 .It Ic backup-to-home-directory
@@ -2029,6 +2044,12 @@ Center the window on dot, and when repeated put dot's line at the top,
 then the bottom.
 An argument is passed to
 .Ic recenter .
+.It Ic recover-this-file
+Replace the text of the buffer with the auto-save file of its file, see
+.Ic auto-save-mode ,
+after asking.
+The buffer is modified afterwards, and saving it removes the auto-save
+file.
 .It Ic rectangle-mark-mode
 Toggle rectangle mark mode in the current window.
 The region between mark and dot, set at dot if the mark is not

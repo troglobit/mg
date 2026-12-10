@@ -344,6 +344,7 @@ killbuffer(struct buffer *bp)
 	}
 	if ((s = bclear(bp)) != TRUE)
 		return (s);
+	autosave_forget(bp);
 	for (wp = wheadp; bp->b_nwnd > 0; wp = wp->w_wndp) {
 		if (wp->w_bufp == bp) {
 			bp2 = bp1->b_altb;	/* save alternate buffer */
@@ -1055,6 +1056,7 @@ notmodified(int f, int n)
 	struct mgwin *wp;
 
 	curbp->b_flag &= ~BFCHG;
+	autosave_forget(curbp);
 	wp = wheadp;		/* Update mode lines.	 */
 	while (wp != NULL) {
 		if (wp->w_bufp == curbp)

@@ -55,6 +55,7 @@ static struct funmap functnames[] = {
 	{autorevertmode, "auto-revert-mode", 0, NULL},
 	{tailmode, "auto-revert-tail-mode", 0, NULL},
 #endif
+	{autosavemode, "auto-save-mode", 0, NULL},
 	{backtoindent, "back-to-indentation", 0, NULL},
 	{backuptohomedir, "backup-to-home-directory", 0, NULL},
 	{backchar, "backward-char", 1, NULL},
@@ -262,6 +263,7 @@ static struct funmap functnames[] = {
 #endif /* REGEX */
 	{reposition, "recenter", 0, NULL},
 	{recentertb, "recenter-top-bottom", 0, NULL},
+	{recoverfile, "recover-this-file", 0, NULL},
 	{rectmode, "rectangle-mark-mode", 0, NULL},
 	{redraw, "redraw-display", 0, NULL},
 	{renamebuf, "rename-buffer", 1, NULL},

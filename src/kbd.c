@@ -95,12 +95,15 @@ ungetesc(void)
 static int
 idlewait(void)
 {
-	int	 ms, clock;
+	int	 ms, clock, asave;
 
 	ms = autorevert_wait();
 	clock = timesh ? (60 - time(NULL) % 60) * 1000 : 0;
 	if (clock != 0 && (ms == 0 || clock < ms))
 		ms = clock;
+	asave = autosave_wait();
+	if (asave != 0 && (ms == 0 || asave < ms))
+		ms = asave;
 	return (ms);
 }
 
@@ -116,6 +119,7 @@ idle(void)
 	struct timespec	 start, now;
 	int	 ms, left, nfd, n, changed;
 
+	autosave_check();
 	ms = idlewait();
 	(void)clock_gettime(CLOCK_MONOTONIC, &start);
 	for (;;) {
@@ -139,6 +143,7 @@ idle(void)
 			return;
 		changed = n > 0 && compile_output();
 		if (left == 0 || n == 0) {
+			autosave_check();
 			if (autorevert_check())
 				changed = TRUE;
 			ms = idlewait();
