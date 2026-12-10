@@ -280,6 +280,8 @@ New features include, but are not limited to:
   `C-c p !` run dired and a shell command at its root
 * `M-/` completes the word before dot from the words in the buffers,
   `dabbrev-expand`
+* Clipboard mode, `M-x clipboard-mode`: a kill also goes to the clipboard
+  of the terminal, with OSC 52, also from a remote session
 * `M-;` comments code out and back in, `comment-dwim`, with the comment
   syntax of the buffer's mode
 * Line wrap with `M-x line-wrap-mode`: a line too long for the window

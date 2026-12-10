@@ -76,6 +76,7 @@ static struct funmap functnames[] = {
 	{changedir, "cd", 0, NULL},
 	{clearmark, "clear-mark", 0, NULL},
 	{clearrect, "clear-rectangle", 0, NULL},
+	{clipmode, "clipboard-mode", 0, NULL},
 	{colnotoggle, "column-number-mode", 0, NULL},
 #ifdef ENABLE_SYNTAX
 	{commentdwim, "comment-dwim", 0, NULL},

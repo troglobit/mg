@@ -551,6 +551,8 @@ int		 kremove(int);
 int		 kchunk(char *, RSIZE, int);
 int		 killline(int, int);
 int		 yank(int, int);
+int		 clipmode(int, int);
+void		 clipsend(void);
 
 /* window.c X */
 struct mgwin	*new_window(struct buffer *);

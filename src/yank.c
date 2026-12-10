@@ -19,6 +19,7 @@ static char	*kbufp = NULL;	/* Kill buffer data.		 */
 static RSIZE	 kused = 0;	/* # of bytes used in KB.	 */
 static RSIZE	 ksize = 0;	/* # of bytes allocated in KB.	 */
 static RSIZE	 kstart = 0;	/* # of first used byte in KB.	 */
+static int	 kdirty;	/* new text, for clipsend()	 */
 
 static int	 kgrow(int);
 
@@ -55,6 +56,7 @@ kinsert(int c, int dir)
 		return (FALSE);
 	if (kstart == 0 && dir == KBACK && kgrow(dir) == FALSE)
 		return (FALSE);
+	kdirty = TRUE;
 	if (dir == KFORW)
 		kbufp[kused++] = c;
 	else if (dir == KBACK)
@@ -123,6 +125,7 @@ kchunk(char *cp1, RSIZE chunk, int kflag)
 	 */
 	if (kused == kstart)
 		kflag = KFORW;
+	kdirty = TRUE;
 
 	if (kflag & KFORW) {
 		while (ksize - kused < chunk)
@@ -267,3 +270,56 @@ yank(int f, int n)
 	return (TRUE);
 }
 
+/*
+ * clipboard-mode: a kill also goes to the clipboard of the terminal,
+ * with the OSC 52 escape sequence, so text killed in a remote session
+ * can be pasted on the desktop.
+ */
+#define CLIPMAX	74994		/* 99992 bytes in base64, what xterm takes */
+
+static int	 clipboard = FALSE;
+
+int
+clipmode(int f, int n)
+{
+	clipboard = (f & FFARG) ? n > 0 : !clipboard;
+	ewprintf("Clipboard mode %sabled", clipboard ? "en" : "dis");
+	return (TRUE);
+}
+
+/*
+ * Send the kill buffer to the terminal when it has new text, in
+ * clipboard-mode.  With more keys waiting it is put off, so a held
+ * down C-k does not send the growing text once a line.
+ */
+void
+clipsend(void)
+{
+	static const char	 b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	    "abcdefghijklmnopqrstuvwxyz0123456789+/";
+	const unsigned char	*s = (unsigned char *)kbufp + kstart;
+	const char	*p;
+	RSIZE	 i, len = kused - kstart;
+	unsigned	 v;
+
+	if (!kdirty || charswaiting())
+		return;
+	kdirty = FALSE;
+	if (!clipboard || len == 0 || len > CLIPMAX)
+		return;
+	for (p = "\033]52;c;"; *p != '\0'; p++)
+		ttputc(*p);
+	for (i = 0; i < len; i += 3) {
+		v = s[i] << 16;
+		if (i + 1 < len)
+			v |= s[i + 1] << 8;
+		if (i + 2 < len)
+			v |= s[i + 2];
+		ttputc(b64[v >> 18]);
+		ttputc(b64[(v >> 12) & 0x3f]);
+		ttputc(i + 1 < len ? b64[(v >> 6) & 0x3f] : '=');
+		ttputc(i + 2 < len ? b64[v & 0x3f] : '=');
+	}
+	ttputc(CCHR('G'));
+	ttflush();
+}

@@ -15,6 +15,7 @@ All relevant changes to the project are documented in this file.
   `grep` prompts
 - New `dabbrev-expand` on `M-/` completes the word before dot from
   the words in the buffers
+- New `clipboard-mode` sends each kill to the terminal clipboard, OSC 52
 
 
 [v4.8][] - 2026-11-30

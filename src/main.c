@@ -447,6 +447,7 @@ notnum:
 		default:
 			macrodef = FALSE;
 		}
+		clipsend();
 
 		/*
 		 * The first unshifted command drops a shift selection,

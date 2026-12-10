@@ -1012,6 +1012,15 @@ A line that ends inside the rectangle loses its tail instead.
 See
 .Ic rectangle-mark-mode
 for what the rectangle is.
+.It Ic clipboard-mode
+Toggle clipboard mode, where every kill, and what
+.Ic copy-region-as-kill
+saves, also goes to the clipboard of the terminal, so it can be pasted
+in another program, also from a remote session.
+It is sent with the OSC 52 escape sequence, which the terminal must
+support and allow; in tmux that takes
+.Ql set -g set-clipboard on .
+A kill of more than 74994 bytes is not sent.
 .It Ic copy-rectangle-as-kill
 Save the rectangle, as
 .Ic kill-rectangle
