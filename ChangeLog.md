@@ -21,8 +21,9 @@ All relevant changes to the project are documented in this file.
   not re-indented, and undone in one step
 - Mouse support: click to move, drag to mark, wheel to scroll.  Turn
   it off with `xterm-mouse-mode`
-- Kills go to the terminal clipboard too, OSC 52.  Turn it off with
-  `clipboard-mode`
+- Kills go to the terminal clipboard and primary selection too, OSC 52.
+  Turn it off with `clipboard-mode`; `--disable-primary` leaves the
+  primary selection alone
 - New `lock-file-mode`: a changed buffer locks its file with `.#file`,
   and a file someone else has locked is reported
 - Auto-save: unsaved changes go to `#file#` every 30 seconds and on a

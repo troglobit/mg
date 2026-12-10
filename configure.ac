@@ -54,6 +54,7 @@ AC_ARG_ENABLE(ctags,    AS_HELP_STRING([--disable-ctags],    [Disable ctags(1) s
 AC_ARG_ENABLE(dired,    AS_HELP_STRING([--disable-dired],    [Disable directory editor]))
 AC_ARG_ENABLE(help,     AS_HELP_STRING([--disable-help],     [Disable C-h help, quick help and tutorial]))
 AC_ARG_ENABLE(ido,      AS_HELP_STRING([--disable-ido],      [Disable ido-mode, substring matching at prompts]))
+AC_ARG_ENABLE(primary,  AS_HELP_STRING([--disable-primary],  [Kills go to the clipboard only, not the primary selection]))
 AC_ARG_ENABLE(project,  AS_HELP_STRING([--disable-project],  [Disable C-c p project commands]))
 AC_ARG_ENABLE(regexp,   AS_HELP_STRING([--disable-regexp],   [Disable full regexp search]))
 AC_ARG_ENABLE(syntax,   AS_HELP_STRING([--disable-syntax],   [Disable syntax highlighting and comment-dwim]))
@@ -182,6 +183,9 @@ AS_IF([test "x$enable_project" != "xno"], enable_project="yes"
 AS_IF([test "x$enable_vc" != "xno"], enable_vc="yes"
 	AC_DEFINE(ENABLE_VC, 1, [Enable C-x v version control, for git]))
 
+AS_IF([test "x$enable_primary" != "xno"], enable_primary="yes"
+	AC_DEFINE(ENABLE_PRIMARY, 1, [clipboard-mode sets the primary selection too]))
+
 AS_IF([test "x$enable_togglenl" != "xno"], enable_togglenl="yes"
 	AC_DEFINE(TOGGLENL, 1, [Enable toggle-newline-prompt support]))
 
@@ -280,6 +284,7 @@ cat <<EOF
   dired..........: $enable_dired
   help...........: $enable_help
   ido-mode.......: $enable_ido
+  primary sel....: $enable_primary
   project........: $enable_project
   regexp.........: $enable_regexp
   syntax.........: $enable_syntax

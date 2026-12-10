@@ -1094,7 +1094,8 @@ or
 .Fl S .
 With it every kill, and what
 .Ic copy-region-as-kill
-saves, also goes to the clipboard of the terminal, so it can be pasted
+saves, also goes to the clipboard of the terminal, and to its primary
+selection, which the middle mouse button pastes, so it can be pasted
 in another program, also from a remote session.
 It is sent with the OSC 52 escape sequence, which the terminal must
 support and allow; in tmux that takes

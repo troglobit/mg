@@ -275,6 +275,11 @@ yank(int f, int n)
  * with the OSC 52 escape sequence, so text killed in a remote session
  * can be pasted on the desktop.
  */
+#ifdef ENABLE_PRIMARY
+#define CLIPSEL	"pc"		/* primary selection and clipboard */
+#else
+#define CLIPSEL	"c"
+#endif
 #define CLIPMAX	74994		/* 99992 bytes in base64, what xterm takes */
 
 static int	 clipboard;
@@ -313,7 +318,7 @@ clipsend(void)
 	kdirty = FALSE;
 	if (!clipboard || len == 0 || len > CLIPMAX)
 		return;
-	for (p = "\033]52;c;"; *p != '\0'; p++)
+	for (p = "\033]52;" CLIPSEL ";"; *p != '\0'; p++)
 		ttputc(*p);
 	for (i = 0; i < len; i += 3) {
 		v = s[i] << 16;
