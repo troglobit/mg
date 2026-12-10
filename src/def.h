@@ -524,6 +524,7 @@ int		 reqnewline(int, int);
 int		 writeout(FILE **, struct buffer *, char *);
 void		 upmodes(struct buffer *);
 size_t		 xbasename(char *, const char *, size_t);
+size_t		 xdirname(char *, const char *, size_t);
 int		 do_filevisitalt(char *);
 
 /* line.c X */
@@ -774,6 +775,11 @@ int		 autosave_wait(void);
 void		 autosave_check(void);
 void		 autosave_exit(void);
 void		 autosave_notice(const char *);
+
+/* check.c */
+#define CHECK_WRITE	2	/* check_write(): passed, not written */
+extern const char	*check_command;
+int		 check_write(struct buffer *, const char *, int);
 
 /* conflict.c */
 int		 conflict_marker(const struct line *);
@@ -1057,6 +1063,7 @@ int		 zap(int, int);
 int		 spawncli(int, int);
 #define RUN_STDERR	0x01	/* runopen() passes on errors too */
 #define RUN_GROUP	0x02	/* in a process group of its own */
+#define RUN_TRUSTED	0x04	/* not the user's command: also with -S */
 FILE		*runopen(const char *, char *const [], pid_t *, int);
 FILE		*runopenin(const char *, char *const [], pid_t *, int, int);
 int		 runclose(FILE *, pid_t);

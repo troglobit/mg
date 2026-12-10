@@ -56,8 +56,8 @@ usage(int code)
 {
 	FILE	*fp = code ? stderr : stdout;
 
-	fprintf(fp, "Usage: %s [-hnqRsSv] [-b file] [-f mode] [-t tty] [-u file]\n"
-	    "          [+line[:col]] [file ...]\n", PACKAGE_TARNAME);
+	fprintf(fp, "Usage: %s [-hnqRsSv] [-b file] [-c command] [-f mode]\n"
+	    "          [-t tty] [-u file] [+line[:col]] [file ...]\n", PACKAGE_TARNAME);
 	if (code) {
 		fprintf(fp, "Try '%s -h' for more information.\n",
 		    PACKAGE_TARNAME);
@@ -66,6 +66,8 @@ usage(int code)
 	fputs("\n"
 	    "Options:\n"
 	    "  -b file      Batch mode: run the commands in file, then exit\n"
+	    "  -c command   Check each save: write the file only when command,\n"
+	    "               run on a copy with the new text for %s, succeeds\n"
 	    "  -f mode      Run the command mode, like auto-fill-mode, in each\n"
 	    "               buffer made from the command line\n"
 	    "  -h           Show this help text and exit\n"
@@ -119,11 +121,14 @@ main(int argc, char **argv)
 	if (getenv("MGSECURE") != NULL)
 		secure = 1;
 
-	while ((o = getopt(argc, argv, "hnqRsSvb:f:t:u:")) != -1)
+	while ((o = getopt(argc, argv, "hnqRsSvb:c:f:t:u:")) != -1)
 		switch (o) {
 		case 'b':
 			batch = 1;
 			batchfile = optarg;
+			break;
+		case 'c':
+			check_command = optarg;
 			break;
 		case 'R':
 			allbro = 1;

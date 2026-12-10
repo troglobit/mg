@@ -5,7 +5,8 @@ doc_DATA         = README
 endif
 
 bin_PROGRAMS     = mg
-mg_SOURCES       = autosave.c basic.c bell.c buffer.c cinfo.c conflict.c dabbrev.c	\
+mg_SOURCES       = autosave.c basic.c bell.c buffer.c check.c cinfo.c conflict.c	\
+		   dabbrev.c							\
 		   dir.c editorconfig.c					\
 		   display.c echo.c						\
 		   extend.c file.c fileio.c funmap.c interpreter.c		\

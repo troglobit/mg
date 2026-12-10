@@ -69,7 +69,7 @@ runopenin(const char *dir, char *const argv[], pid_t *pid, int flags,
 	FILE *fp;
 	int p[2], fd;
 
-	if (secure) {
+	if (secure && !(flags & RUN_TRUSTED)) {
 		(void)secure_denied();
 		return (NULL);
 	}

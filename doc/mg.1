@@ -11,6 +11,7 @@
 .Nm mg
 .Op Fl hnqRsSv
 .Op Fl b Ar file
+.Op Fl c Ar command
 .Op Fl f Ar mode
 .Op Fl t Ar tty
 .Op Fl u Ar file
@@ -51,6 +52,45 @@ Turn on batch mode and execute the
 commands found in the specified
 .Ar file
 and then terminate.
+.It Fl c Ar command
+Check each save.
+The buffer is written to a temporary file next to its own, and
+.Ar command
+is run by
+.Xr sh 1
+with the name of that file for each
+.Ql %s
+in it, or after it when it has none.
+When it exits with status 0 the temporary file takes the place of the
+file, in one step.
+A file with more than one name, or with an owner the temporary file
+cannot be given, is written in place instead.
+Otherwise the file is left as it was, and what the command printed is
+shown in the
+.Dq *check*
+buffer, where
+.Ic next-error
+steps through lines of the form
+.Dq file:line: .
+.Ic keyboard-quit
+stops a check that hangs.
+.Pp
+The command also runs in secure mode, since the user of
+.Nm
+cannot change it.
+It runs in the directory of the file, and
+.Ic write-file
+checks the file it writes as well, so give
+.Fl s
+too when the user is not to pick that.
+With
+.Fl s
+and
+.Fl S
+a configuration file can be handed out for editing, without a way to
+save one that is broken:
+.Pp
+.Dl $ mg -s -S -c 'sshd -t -f %s' /etc/ssh/sshd_config
 .It Fl f Ar mode
 Run the
 .Ar mode

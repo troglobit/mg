@@ -332,6 +332,8 @@ New features include, but are not limited to:
   `display-time-mode`
 * A secure mode, `-S`, and a single-file mode, `-s`, for use as the
   editor of a restricted shell
+* Checked saves, `mg -c 'sshd -t -f %s' file`: a save that the command
+  rejects leaves the file untouched, and its errors go to `next-error`
 * Support for building without curses, using termios + escape seq.
 * Pick the file modes to build with `--with-modes`, or leave out syntax
   highlighting with `--disable-syntax`, for a small editor

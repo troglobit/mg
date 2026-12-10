@@ -577,6 +577,7 @@ int
 filewrite(int f, int n)
 {
 	struct stat     statbuf;
+	struct fileinfo	 fi;
 	int	 s;
 	char	 fname[NFILEN], bn[NBUFN], tmp[NFILEN + 25];
 	char	*adjfname, *bufp;
@@ -608,8 +609,11 @@ filewrite(int f, int n)
         }
 
 	/* old attributes are no longer current */
+	fi = curbp->b_fi;
 	bzero(&curbp->b_fi, sizeof(curbp->b_fi));
-	if ((s = writeout(&ffp, curbp, adjfname)) == TRUE) {
+	if ((s = writeout(&ffp, curbp, adjfname)) != TRUE)
+		curbp->b_fi = fi;
+	else {
 		autosave_forget(curbp);
 		(void)strlcpy(curbp->b_fname, adjfname, sizeof(curbp->b_fname));
 		if (getbufcwd(curbp->b_cwd, sizeof(curbp->b_cwd)) != TRUE)
@@ -771,6 +775,9 @@ writeout(FILE ** ffp, struct buffer *bp, char *fn)
 		if (eobnl != TRUE && eobnl != FALSE)
 			return (eobnl); /* abort */
 	}
+	if (check_command != NULL &&
+	    (s = check_write(bp, fn, eobnl)) != CHECK_WRITE)
+		return (s);
 	/* open writes message */
 	if ((s = ffwopen(ffp, fn, bp)) != FIOSUC)
 		return (FALSE);
