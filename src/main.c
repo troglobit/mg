@@ -233,6 +233,7 @@ main(int argc, char **argv)
 		extern void conflict_init(void);
 
 		conflict_init();
+		mouse_init();
 #ifdef ENABLE_AUTOREVERT
 		autorevert_init();
 #endif

@@ -15,6 +15,7 @@ All relevant changes to the project are documented in this file.
   `grep` prompts
 - New `dabbrev-expand` on `M-/` completes the word before dot from
   the words in the buffers
+- New `xterm-mouse-mode`: click to move, drag to mark, wheel to scroll
 - New `clipboard-mode` sends each kill to the terminal clipboard, OSC 52
 - Auto-save: unsaved changes go to `#file#` every 30 seconds and on a
   hangup, and the new `recover-this-file` reads them back

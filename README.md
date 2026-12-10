@@ -287,6 +287,8 @@ New features include, but are not limited to:
 * Merge conflicts: the markers are highlighted, `C-c ^ n` and `C-c ^ p`
   move between conflicts, `C-c ^ u`, `C-c ^ l` and `C-c ^ a` keep the
   upper text, the lower text, or both
+* Mouse, `M-x xterm-mouse-mode`: click to move, drag to mark, wheel to
+  scroll
 * Clipboard mode, `M-x clipboard-mode`: a kill also goes to the clipboard
   of the terminal, with OSC 52, also from a remote session
 * `M-;` comments code out and back in, `comment-dwim`, with the comment

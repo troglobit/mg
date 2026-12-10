@@ -2593,6 +2593,16 @@ A later paragraph of the string keeps the indentation of its first
 line.
 Outside a string nothing is filled.
 Files named *.yang get the mode automatically.
+.It Ic xterm-mouse-mode
+Toggle mouse mode, which is off by default.
+With it the terminal reports the mouse to
+.Nm :
+a click of the left button selects the window under it and moves dot
+there, dragging marks the region between where the button was pressed
+and where it was let go, and the wheel scrolls the window under it
+three lines at a time.
+The terminal's own selection is then reached with the shift key held,
+in most terminals.
 .It Ic yank
 Yank text from kill-buffer.
 Unlike emacs, the

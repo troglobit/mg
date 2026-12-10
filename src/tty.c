@@ -160,6 +160,7 @@ ttreinit(void)
 		/* show the cursor */
 		putpad(cursor_normal, 1);
 
+	mouse_tty(TRUE);
 	ttresize();
 }
 
@@ -173,6 +174,7 @@ void
 tttidy(void)
 {
 	ttykeymaptidy();
+	mouse_tty(FALSE);
 
 	/* set the term back to normal mode */
 	if (exit_ca_mode)

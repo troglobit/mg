@@ -924,6 +924,8 @@ mbcommand(PF funct, int c)
 		mbdelto(mbprevword());
 	else if (funct == delfword)
 		mbdelto(mbnextword());
+	else if (funct == mouseevent)
+		mouse_skip();
 	else if (funct == backline || funct == prevhist)
 		return (mbhist(-1));
 	else if (funct == forwline || funct == nexthist)

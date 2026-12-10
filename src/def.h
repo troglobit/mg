@@ -648,6 +648,7 @@ void		 searchhl(matchfn, struct line *, int, int);
 int		 searchhltoggle(int, int);
 int		 linerows(struct line *, struct mgwin *);
 struct line	*winrowline(struct mgwin *, int);
+int		 winpos(struct mgwin *, int, int, struct line **);
 int		 winshows(struct mgwin *, struct line *);
 
 /* echo.c X */
@@ -783,6 +784,12 @@ int		 dabbrev(int, int);
 /* editorconfig.c */
 int		 ecmode(int, int);
 void		 ec_apply(const char *);
+
+/* mouse.c */
+void		 mouse_init(void);
+void		 mouse_tty(int);
+void		 mouse_skip(void);
+int		 mouseevent(int, int);
 
 /* register.c */
 int		 pointtoreg(int, int);

@@ -325,6 +325,50 @@ winrowline(struct mgwin *wp, int row)
 }
 
 /*
+ * The text drawn at row and col of the screen, a spot in wp: the line
+ * through lpp and its offset as the result.  Below the text that is
+ * the end of the last line.
+ */
+int
+winpos(struct mgwin *wp, int row, int col, struct line **lpp)
+{
+	struct line	*lp = wp->w_linep;
+	int	 c, i, len, off, r, usable, w;
+
+	row -= wp->w_toprow;
+	while (lforw(lp) != wp->w_bufp->b_headp &&
+	    row >= (r = linerows(lp, wp))) {
+		row -= r;
+		lp = lforw(lp);
+	}
+	*lpp = lp;
+	if ((col -= wp->w_leftcol + gutterwidth(wp)) < 0)
+		col = 0;
+	if (!wrapped(wp)) {
+		/* the line dot is on may be scrolled sideways */
+		if (wp == curwp && lp == wp->w_dotp)
+			col += lbound;
+		return (row > 0 ? llength(lp) :
+		    colbyte(lp, col, wp->w_bufp->b_tabw, NULL));
+	}
+	/* the rows as wraprows() lays them out */
+	usable = vtusable(textcols(wp));
+	r = c = off = 0;
+	for (i = 0; i < llength(lp); i += len) {
+		w = charcols(lp, i, c, wp->w_bufp->b_tabw, &len);
+		if (c + w > usable) {
+			r++;
+			c = 0;
+		}
+		if (r > row || (r == row && c > col))
+			return (off);
+		off = i;
+		c += w;
+	}
+	return (r > row || (r == row && c > col) ? off : llength(lp));
+}
+
+/*
  * Whether target starts on one of the rows of wp, as framed now.
  */
 int
