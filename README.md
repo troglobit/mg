@@ -269,7 +269,9 @@ New features include, but are not limited to:
   `C-c C-v`, `C-c C-t` and `C-c C-r` build, vet, test and run, with the
   output in `*compile*` where `next-error` steps through the errors
 * `markdown-mode` aligns the columns of a table with `M-q`, and
-  `M-RET` starts a new list item
+  `M-RET` starts a new list item.  `C-c C-n` and `C-c C-p` move by
+  heading, `C-c C-t` lists the headings to jump to, and `C-c C-x` ticks
+  a `- [ ]` task
 * `yang-mode` for YANG modules: TAB and RET indent by the braces, and
   `M-q` fills a description
 * `compile` and `grep` run in the background, with the output colored

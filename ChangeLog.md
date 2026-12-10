@@ -10,6 +10,8 @@ All relevant changes to the project are documented in this file.
 
 - `M-q` in a Markdown table aligns its columns
 - `M-RET` in `markdown-mode` starts a new list item
+- `markdown-mode`: `C-c C-n` and `C-c C-p` move by heading, `C-c C-t`
+  lists the headings, and `C-c C-x` ticks a task
 - `q` closes the `*Shell Command Output*` buffer
 - TAB completes file names in the `shell-command`, `compile` and
   `grep` prompts

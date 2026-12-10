@@ -32,6 +32,39 @@ struct mdcell {
 
 static int	 md_fill(int, int);
 static int	 md_item(int, int);
+static int	 md_nexthead(int, int);
+static int	 md_prevhead(int, int);
+static int	 md_outline(int, int);
+static int	 md_checkbox(int, int);
+
+static PF mdmode_cnp[] = {
+	md_nexthead,	/* C-c C-n */
+	rescan,		/* C-c C-o */
+	md_prevhead,	/* C-c C-p */
+};
+
+static PF mdmode_ct[] = {
+	md_outline,	/* C-c C-t */
+};
+
+static PF mdmode_cx[] = {
+	md_checkbox,	/* C-c C-x */
+};
+
+static struct KEYMAPE (3) mdmode_cmap = {
+	3,
+	3,
+	rescan,
+	{
+		{ CCHR('N'), CCHR('P'), mdmode_cnp, NULL },
+		{ CCHR('T'), CCHR('T'), mdmode_ct, NULL },
+		{ CCHR('X'), CCHR('X'), mdmode_cx, NULL }
+	}
+};
+
+static PF mdmode_cc[] = {
+	NULL,		/* ^C */
+};
 
 static PF mdmode_ret[] = {
 	md_item,	/* M-RET */
@@ -55,11 +88,13 @@ static PF mdmode_esc[] = {
 	NULL,		/* ^[ */
 };
 
-static struct KEYMAPE (1) mdmodemap = {
-	1,
-	1,
+static struct KEYMAPE (2) mdmodemap = {
+	2,
+	2,
 	rescan,
 	{
+		{ CCHR('C'), CCHR('C'), mdmode_cc,
+		    (KEYMAP *)&mdmode_cmap },
 		{ CCHR('['), CCHR('['), mdmode_esc,
 		    (KEYMAP *)&mdmode_metamap }
 	}
@@ -394,6 +429,175 @@ md_item(int f, int n)
 	return (s);
 }
 
+struct mdhead {
+	struct line	*lp;
+	int	 line;
+};
+
+/* Whether lp is the row of = or - under a heading, no heading itself. */
+static int
+md_underrow(const struct line *lp)
+{
+	int	 c = lgetc(lp, 0), i;
+
+	if (c != '=' && c != '-')
+		return (FALSE);
+	for (i = 1; i < llength(lp) && lgetc(lp, i) == c; i++)
+		;
+	return (i == llength(lp));
+}
+
+/*
+ * The headings of the buffer, as the highlighting has them, so those
+ * in code blocks are left out: the list through headp, to free, and
+ * its length, or -1 when out of memory.
+ */
+static int
+md_heads(struct mdhead **headp)
+{
+	const struct syntax	*sy = syntax_lookup(curbp);
+	struct mdhead	*head = NULL, *newh;
+	struct line	*lp;
+	char	*attr = NULL, *newa;
+	int	 attrsz = 0, is, line = 0, n = 0, size = 0, state = 0;
+
+	for (lp = bfirstlp(curbp); lp != curbp->b_headp; lp = lforw(lp)) {
+		line++;
+		if (llength(lp) > attrsz) {
+			if ((newa = realloc(attr, 2 * llength(lp))) == NULL)
+				goto nomem;
+			attr = newa;
+			attrsz = 2 * llength(lp);
+		}
+		if (sy != NULL) {
+			state = syn_parse(sy, lp, state, attr);
+			is = llength(lp) > 0 && attr[0] == SYN_HEADING &&
+			    !md_underrow(lp);
+		} else
+			is = llength(lp) > 1 && lgetc(lp, 0) == '#';
+		if (!is)
+			continue;
+		if (n == size) {
+			size = size ? 2 * size : 32;
+			if ((newh = reallocarray(head, size,
+			    sizeof(*head))) == NULL)
+				goto nomem;
+			head = newh;
+		}
+		head[n].lp = lp;
+		head[n++].line = line;
+	}
+	free(attr);
+	*headp = head;
+	return (n);
+nomem:
+	free(attr);
+	free(head);
+	(void)dobeep_msg("Out of memory");
+	return (-1);
+}
+
+/* Go n headings on from dot, or back for a negative n. */
+static int
+md_gohead(int n)
+{
+	struct mdhead	*head;
+	int	 i, nhead;
+
+	if ((nhead = md_heads(&head)) < 0)
+		return (FALSE);
+	/* i: the first heading after dot, or the last one before it */
+	for (i = 0; i < nhead && head[i].line <= curwp->w_dotline; i++)
+		;
+	if (n < 0)
+		for (i--; i >= 0 && head[i].line >= curwp->w_dotline; i--)
+			;
+	i += n < 0 ? n + 1 : n - 1;
+	if (n == 0 || i < 0 || i >= nhead) {
+		free(head);
+		return (dobeep_msg("No more headings"));
+	}
+	curwp->w_dotp = head[i].lp;
+	curwp->w_doto = 0;
+	curwp->w_dotline = head[i].line;
+	curwp->w_rflag |= WFMOVE;
+	free(head);
+	return (TRUE);
+}
+
+static int
+md_nexthead(int f, int n)
+{
+	return (md_gohead(n));
+}
+
+static int
+md_prevhead(int f, int n)
+{
+	return (md_gohead(-n));
+}
+
+/*
+ * List the headings of the buffer in *outline*, as locations, so RET
+ * on one goes to it and next-error steps through them.
+ */
+static int
+md_outline(int f, int n)
+{
+	struct buffer	*bp;
+	struct mdhead	*head;
+	struct maps_s	*mode;
+	int	 i, nhead;
+
+	if (curbp->b_fname[0] == '\0')
+		return (dobeep_msg("Buffer has no file"));
+	if ((nhead = md_heads(&head)) <= 0)
+		return (nhead == 0 ? dobeep_msg("No headings") : FALSE);
+	if ((mode = name_mode("compile")) == NULL)
+		mode = popmode("view");
+	if ((bp = popbuffer("*outline*", mode)) == NULL) {
+		free(head);
+		return (FALSE);
+	}
+	/* the lines compile has before its output */
+	addline(bp, "Headings");
+	addline(bp, "");
+	addline(bp, "");
+	for (i = 0; i < nhead; i++)
+		addlinef(bp, "%s:%d: %.*s", curbp->b_fname, head[i].line,
+		    llength(head[i].lp), ltext(head[i].lp));
+	addline(bp, "");
+	free(head);
+#ifdef ENABLE_COMPILE_GREP
+	next_error_buf(bp);
+#endif
+	return (popselect(bp));
+}
+
+/* Tick the task list item on the line of dot, - [ ], or untick it. */
+static int
+md_checkbox(int f, int n)
+{
+	struct line	*lp = curwp->w_dotp;
+	char	 marker[64];
+	int	 c, i, o = curwp->w_doto, s;
+
+	if (md_next(lp, marker, sizeof(marker), &i) == 0 ||
+	    i + 2 >= llength(lp) || lgetc(lp, i) != '[' ||
+	    lgetc(lp, i + 2) != ']' ||
+	    strchr(" xX", c = lgetc(lp, i + 1)) == NULL)
+		return (dobeep_msg("No task on this line"));
+	if (curbp->b_flag & BFREADONLY)
+		return (dobeep_msg("Buffer is read-only"));
+	undo_boundary_enable(FFRAND, 0);
+	curwp->w_doto = i + 1;
+	if ((s = ldelete(1, KNONE)) == TRUE)
+		s = linsert(1, c == ' ' ? 'x' : ' ');
+	curwp->w_doto = o;
+	undo_boundary_enable(FFRAND, 1);
+	return (s);
+}
+
 static int
 mdmode(int f, int n)
 {
@@ -406,6 +610,10 @@ mdmode_init(void)
 	funmap_add(mdmode, "markdown-mode", 0);
 	funmap_add(md_fill, "markdown-fill-paragraph", 0);
 	funmap_add(md_item, "markdown-insert-list-item", 0);
+	funmap_add(md_nexthead, "markdown-next-heading", 0);
+	funmap_add(md_prevhead, "markdown-previous-heading", 0);
+	funmap_add(md_outline, "markdown-outline", 0);
+	funmap_add(md_checkbox, "markdown-toggle-checkbox", 0);
 	maps_add((KEYMAP *)&mdmodemap, "markdown");
 #ifdef ENABLE_AUTOEXEC
 	(void)add_autoexec("*.md", "markdown-mode");

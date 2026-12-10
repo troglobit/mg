@@ -1886,6 +1886,17 @@ M-RET starts a new list item under the one dot is in, with the same
 indent and marker, the number of a numbered item counted up, and
 takes the text after dot along.
 Outside a list it starts one.
+C-c C-n and C-c C-p move to the next and the previous heading,
+and C-c C-t lists the headings of the buffer in the
+.Dq *outline*
+buffer, where RET goes to the heading on the line and
+.Ic next-error
+steps through them.
+C-c C-x ticks the task on the line of dot, a list item that starts with
+.Ql [ ] ,
+or unticks it.
+C-c C-o follows the link at dot, see
+.Ic find-file-at-point .
 Files named *.md and *.markdown get the mode automatically.
 .It Ic meta-key-mode
 Toggle interpretation of the eighth bit of keyboard input as the Meta
