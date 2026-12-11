@@ -32,10 +32,6 @@
 #define MAXNAMLEN 255
 #endif
 
-#ifndef DEFFILEMODE
-#define DEFFILEMODE 0666
-#endif
-
 #ifndef GUNZIP
 #define GUNZIP "gunzip"
 #endif

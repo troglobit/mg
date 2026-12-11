@@ -108,6 +108,10 @@ int     futimens(int, const struct timespec[2]);
 # endif
 #endif
 
+#ifndef DEFFILEMODE
+#define DEFFILEMODE 0666
+#endif
+
 #ifndef MSG_NOSIGNAL
 #define MSG_NOSIGNAL	SO_NOSIGPIPE
 #endif
