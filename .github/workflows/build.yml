@@ -45,6 +45,32 @@ jobs:
           ldd ~/tmp/bin/mg
           size ~/tmp/bin/mg
           ~/tmp/bin/mg -h
+  freebsd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: cpa.sh {0}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Start FreeBSD
+        uses: cross-platform-actions/action@v1.8.0
+        with:
+          operating_system: freebsd
+          version: '15.1'
+      - name: Build
+        run: |
+          set -e
+          sudo pkg install -y autoconf automake
+          ./autogen.sh
+          for curses in with without; do
+              mkdir build-$curses
+              cd build-$curses
+              ../configure --prefix= --$curses-curses
+              make -j3
+              ./src/mg -h
+              cd ..
+          done
   msys2:
     runs-on: windows-latest
     defaults:
