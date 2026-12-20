@@ -66,6 +66,9 @@ endif
 if PROJECT
 mg_SOURCES     += project.c
 endif
+if MENU
+mg_SOURCES     += menu.c
+endif
 if IDO
 mg_SOURCES     += ido.c
 endif

@@ -54,6 +54,7 @@ AC_ARG_ENABLE(ctags,    AS_HELP_STRING([--disable-ctags],    [Disable ctags(1) s
 AC_ARG_ENABLE(dired,    AS_HELP_STRING([--disable-dired],    [Disable directory editor]))
 AC_ARG_ENABLE(help,     AS_HELP_STRING([--disable-help],     [Disable C-h help, quick help and tutorial]))
 AC_ARG_ENABLE(ido,      AS_HELP_STRING([--disable-ido],      [Disable ido-mode, substring matching at prompts]))
+AC_ARG_ENABLE(menu,     AS_HELP_STRING([--disable-menu],     [Disable the menu bar, on F10]))
 AC_ARG_ENABLE(primary,  AS_HELP_STRING([--disable-primary],  [Kills go to the clipboard only, not the primary selection]))
 AC_ARG_ENABLE(project,  AS_HELP_STRING([--disable-project],  [Disable C-c p project commands]))
 AC_ARG_ENABLE(regexp,   AS_HELP_STRING([--disable-regexp],   [Disable full regexp search]))
@@ -127,6 +128,7 @@ AS_IF([test "x$enable_all" = "xno"],
 	enable_dired="no"
 	enable_help="no"
 	enable_ido="no"
+	enable_menu="no"
 	enable_project="no"
 	enable_regexp="no"
 	enable_togglenl="no"
@@ -195,6 +197,9 @@ AS_IF([test "x$enable_syntax" != "xno"], enable_syntax="yes"
 AS_IF([test "x$enable_ido" != "xno"], enable_ido="yes"
 	AC_DEFINE(ENABLE_IDO, 1, [Enable ido-mode at the prompts]))
 
+AS_IF([test "x$enable_menu" != "xno"], enable_menu="yes"
+	AC_DEFINE(ENABLE_MENU, 1, [Enable the menu bar]))
+
 # The file modes, all by default, given as a list with spaces or commas
 AS_CASE(["$modes"],
 	[yes|all], [modes="MG_MODES"],
@@ -237,6 +242,7 @@ AM_CONDITIONAL(CTAGS,    [test "x$enable_ctags"    = "xyes"])
 AM_CONDITIONAL(DIRED,    [test "x$enable_dired"    = "xyes"])
 AM_CONDITIONAL(HELP,     [test "x$enable_help"     = "xyes"])
 AM_CONDITIONAL(IDO,      [test "x$enable_ido"      = "xyes"])
+AM_CONDITIONAL(MENU,     [test "x$enable_menu"     = "xyes"])
 AM_CONDITIONAL(PROJECT,  [test "x$enable_project"  = "xyes"])
 AM_CONDITIONAL(TINY,     [test "x$enable_tiny"     = "xyes"])
 AM_CONDITIONAL(VC,       [test "x$enable_vc"       = "xyes"])
@@ -284,6 +290,7 @@ cat <<EOF
   dired..........: $enable_dired
   help...........: $enable_help
   ido-mode.......: $enable_ido
+  menu bar.......: $enable_menu
   primary sel....: $enable_primary
   project........: $enable_project
   regexp.........: $enable_regexp

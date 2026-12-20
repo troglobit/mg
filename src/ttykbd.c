@@ -316,8 +316,10 @@ ttykeymapinit(void)
 		dobindkey(fundamental_map, "start-kbd-macro", key_f3);
 	if (key_f4)
 		dobindkey(fundamental_map, "end-or-call-last-kbd-macro", key_f4);
+#ifdef ENABLE_MENU
 	if (key_f10)
-		dobindkey(fundamental_map, "save-buffers-kill-emacs", key_f10);
+		dobindkey(fundamental_map, "menu-bar-open", key_f10);
+#endif
 
 	/* Local extensions, not available in termcap */
 	if (key_cup)

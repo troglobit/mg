@@ -511,6 +511,13 @@ visualmark(int f, int n)
 	return (TRUE);
 }
 
+/* Whether syntax highlighting is on, for its mark in the menu. */
+int
+fontlocked(void)
+{
+	return (font_lock);
+}
+
 #ifdef ENABLE_SYNTAX
 int
 fontlock(int f, int n)
@@ -1057,6 +1064,51 @@ vtputcp(int cp)
 	}
 }
 
+#ifdef ENABLE_MENU
+/*
+ * Put the len bytes at s on the virtual display at row and col, over
+ * what the windows drew there, in reverse video with rev and in the
+ * syntax class cls.  Returns the column after them.  For the menu.
+ */
+int
+vtover(int row, int col, const char *s, int len, int rev, int cls)
+{
+	struct video	*vp;
+	int	*cells, a, cp, i, n, w;
+
+	if (row < 0 || row >= nrow - 1 || col < 0)
+		return (col);
+	vp = vscreen[row];
+	cells = vp->v_text;
+	/* a mode line gives its standout to its cells, as modeline() */
+	if (vp->v_color != CTEXT) {
+		for (i = 0; i < ncol; i++)
+			cells[i] |= VREV;
+		vp->v_color = CTEXT;
+	}
+	a = (rev ? VREV : 0) | cls << VSYNSHIFT;
+	for (i = 0; i < len; i += n, col += w) {
+		n = w = 1;
+		if (utf8_mode && (cp = utf8_decode(s + i, len - i, &n)) >= 0)
+			w = utf8_width(cp);
+		else
+			cp = CHARMASK(s[i]);
+		if (w < 1 || col + w > ncol)
+			break;
+		/* the half of a wide character left behind is blanked */
+		if (col > 0 && (cells[col] & ~VATTRMASK) == VCONT)
+			cells[col - 1] = ' ' | (cells[col - 1] & VATTRMASK);
+		cells[col] = cp | a;
+		if (w == 2)
+			cells[col + 1] = VCONT | a;
+	}
+	if (col < ncol && (cells[col] & ~VATTRMASK) == VCONT)
+		cells[col] = ' ' | (cells[col] & VATTRMASK);
+	vp->v_flag |= VFCHG | VFHBAD;
+	return (col);
+}
+#endif
+
 /*
  * Write an entire line to the virtual display.  UTF-8 sequences
  * occupy one or two cells each; all other bytes go through
@@ -1371,6 +1423,13 @@ update(int modelinecolor)
 		wp = wp->w_wndp;
 	}
 
+#ifdef ENABLE_MENU
+	/* the menu goes over the windows, and the cursor into it */
+	if (menu_draw(&i, &ln)) {
+		currow = i;
+		curcol = ln - curleft + lbound;
+	}
+#endif
 	if (sgarbf != FALSE) {	/* Screen is garbage.	 */
 		sgarbf = FALSE;	/* Erase-page clears.	 */
 		tttop = HUGE;	/* Forget where you set. */

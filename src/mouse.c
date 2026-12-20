@@ -105,6 +105,10 @@ mouseevent(int f, int n)
 	c = mouse_read(num);
 	col = num[1] - 1;
 	row = num[2] - 1;
+#ifdef ENABLE_MENU
+	if (menu_mouse(c == 'M', num[0], row, col))
+		return (TRUE);
+#endif
 	for (wp = wheadp; wp != NULL; wp = wp->w_wndp)
 		if (row >= wp->w_toprow && row <= wp->w_toprow + wp->w_ntrows &&
 		    col >= wp->w_leftcol && col < wp->w_leftcol + wp->w_ntcols)

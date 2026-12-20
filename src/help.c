@@ -19,7 +19,11 @@
 
 #define KEYNAMESZ	6 /* max is "C-SPC" */
 
+#ifdef ENABLE_MENU
+const char *hlp = "F10  menu | C-h q  quick help | C-h t  tutorial | C = Ctrl | M = Alt";
+#else
 const char *hlp = "C-h q  quick help | C-h t  tutorial | C-h b  key bindings | C = Ctrl | M = Alt";
+#endif
 
 int		 helpsh = TRUE;		/* help-text in echo buffer */
 static int	 helpset = FALSE;	/* user set it, keep hands off */

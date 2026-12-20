@@ -240,6 +240,9 @@ main(int argc, char **argv)
 
 		conflict_init();
 		mouse_init();
+#ifdef ENABLE_MENU
+		menu_init();
+#endif
 		link_init();
 		clip_init();
 		paste_init();

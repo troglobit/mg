@@ -888,7 +888,7 @@ mbyank(void)
  * the last byte read.  This is how the terminal's arrow, Home, End
  * and Delete keys, and whatever the user bound, reach the echo line.
  */
-static PF
+PF
 mbkey(int *c)
 {
 	KEYMAP	*map = fundamental_map;

@@ -583,6 +583,8 @@ int		 splitwind(int, int);
 int		 splitwindh(int, int);
 struct mgwin	*splitpop(int);
 int		 balancewind(int, int);
+int		 wintop(int);
+extern int	 wtoprow;
 int		 moveseam(int, int, int);
 int		 enlargewindh(int, int);
 int		 resizewindleft(int, int);
@@ -656,6 +658,8 @@ int		 timetoggle(int, int);
 int		 timeupdate(void);
 int		 visualmark(int, int);
 int		 fontlock(int, int);
+int		 fontlocked(void);
+int		 vtover(int, int, const char *, int, int, int);
 typedef int	(*matchfn)(struct line *, int, int *, int *);
 void		 searchhl(matchfn, struct line *, int, int);
 int		 searchhltoggle(int, int);
@@ -666,6 +670,7 @@ int		 winshows(struct mgwin *, struct line *);
 
 /* echo.c X */
 void		 eerase(void);
+PF		 mbkey(int *);
 int		 eyorn(const char *);
 int		 eynorr(const char *);
 int		 eyesno(const char *);
@@ -828,6 +833,13 @@ void		 mouse_init(void);
 void		 mouse_tty(int);
 void		 mouse_skip(void);
 int		 mouseevent(int, int);
+
+/* menu.c */
+void		 menu_init(void);
+int		 menu_baropen(int, int);
+int		 menu_run(int);
+int		 menu_draw(int *, int *);
+int		 menu_mouse(int, int, int, int);
 
 /* paste.c */
 void		 paste_init(void);

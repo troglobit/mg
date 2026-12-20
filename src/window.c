@@ -17,6 +17,8 @@
  * top to bot and columns left to right, both bounds included, the
  * bottom and right edge being the mode line and divider.
  */
+int	 wtoprow;		/* first row of the windows: 1 under the menu bar */
+
 static int
 balin(const struct mgwin *wp, int top, int bot, int left, int right)
 {
@@ -148,12 +150,12 @@ balancewind(int f, int n)
 
 	if (wheadp->w_wndp == NULL)
 		return (TRUE);
-	if ((w = balweight(0, nrow - 2, 0, ncol, TRUE)) == 0)
+	if ((w = balweight(wtoprow, nrow - 2, 0, ncol, TRUE)) == 0)
 		return (dobeep_msg("Cannot balance this window layout"));
-	if (nrow - 1 < 2 * w ||
-	    ncol + 1 < 3 * balweight(0, nrow - 2, 0, ncol, FALSE))
+	if (nrow - 1 - wtoprow < 2 * w ||
+	    ncol + 1 < 3 * balweight(wtoprow, nrow - 2, 0, ncol, FALSE))
 		return (dobeep_msg("Not enough room to balance"));
-	balassign(0, nrow - 2, 0, ncol, 0, nrow - 2, 0, ncol);
+	balassign(wtoprow, nrow - 2, 0, ncol, wtoprow, nrow - 2, 0, ncol);
 	for (wp = wheadp; wp != NULL; wp = wp->w_wndp)
 		if (wp->w_toprow < 0)
 			wp->w_toprow = -wp->w_toprow - 1;
@@ -332,6 +334,31 @@ movetowinlinetb(int f, int n)
 }
 
 /*
+ * Have the windows start at row, 1 to leave the top row of the
+ * screen to the menu bar, or 0.  The windows at the top give the row
+ * up, or take it.  Refuses, without changing anything, when one of
+ * them would be left without a row of text.
+ */
+int
+wintop(int row)
+{
+	struct mgwin	*wp;
+	int	 delta = row - wtoprow;
+
+	for (wp = wheadp; wp != NULL; wp = wp->w_wndp)
+		if (wp->w_toprow == wtoprow && wp->w_ntrows - delta < 1)
+			return (FALSE);
+	for (wp = wheadp; wp != NULL; wp = wp->w_wndp)
+		if (wp->w_toprow == wtoprow) {
+			wp->w_toprow = row;
+			wp->w_ntrows -= delta;
+			wp->w_rflag |= WFFULL | WFMODE;
+		}
+	wtoprow = row;
+	return (TRUE);
+}
+
+/*
  * Refresh the display.  A call is made to the "ttresize" entry in the
  * terminal handler, which tries to reset "nrow" and "ncol".  They will,
  * however, never be set outside of the NROW or NCOL range.  If the display
@@ -361,6 +388,9 @@ do_redraw(int f, int n, int force)
 	oldncol = ncol;
 	ttresize();
 	if (nrow != oldnrow || ncol != oldncol || force) {
+		/* no room to keep a row for the menu bar */
+		if (nrow < 4)
+			(void)wintop(0);
 
 		/*
 		 * Each delta is measured against the actual tiling, not
@@ -708,14 +738,14 @@ onlywind(int f, int n)
 	}
 	lp = curwp->w_linep;
 	i = curwp->w_toprow;
-	while (i != 0 && lback(lp) != curbp->b_headp) {
+	while (i != wtoprow && lback(lp) != curbp->b_headp) {
 		--i;
 		lp = lback(lp);
 	}
-	curwp->w_toprow = 0;
+	curwp->w_toprow = wtoprow;
 
 	/* 2 = mode, echo */
-	curwp->w_ntrows = nrow - 2;
+	curwp->w_ntrows = nrow - 2 - wtoprow;
 	curwp->w_leftcol = 0;
 	curwp->w_ntcols = ncol;
 	curwp->w_linep = lp;

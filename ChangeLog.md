@@ -14,8 +14,16 @@ All relevant changes to the project are documented in this file.
   lists the headings, and `C-c C-x` ticks a task
 - `markdown-mode`: `C-c C-f` folds the section under its heading, and
   `C-c C-a` folds them all
+- New menu bar, opened with `F10` or ``M-` ``: the arrow keys or the
+  underlined letters pick a menu and an item, `C-g` or `ESC ESC` close
+  it.  `menu-bar-mode` keeps it on the top row, for the mouse.  The
+  echo line says what the selected item does, an item that is on has
+  a mark, and Markdown, Go, nroff and git commit buffers get a menu
+  of their own
+- The startup hint on the echo line starts with `F10  menu`
 - Keys are named `M-q`, not `ESC q`, and function keys by name, `F4`
   or `C-left`, in `where-is`, `describe-key` and `describe-bindings`
+- `F10` no longer exits; `C-x C-c` does
 - New `nroff-mode` for manual pages, man and mdoc, with highlighting.
   `C-c C-c` previews the formatted page in `*Man*`, `M-n` and `M-p`
   move by line of text, `M-?` counts them, `C-c C-n` and `C-c C-p`

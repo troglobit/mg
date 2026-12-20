@@ -134,6 +134,7 @@ with the official Mg.  By default, all below features are enabled:
     --disable-dired      Disable directory editor
     --disable-help       Disable C-h help, quick help and tutorial
     --disable-ido        Disable ido-mode, substring matching at prompts
+    --disable-menu       Disable the menu bar, on F10
     --disable-primary    Kills go to the clipboard only, not the primary selection
     --disable-project    Disable C-c p project commands
     --disable-regexp     Disable full regexp search
@@ -274,6 +275,11 @@ New features include, but are not limited to:
   heading, `C-c C-t` lists the headings to jump to, and `C-c C-x` ticks
   a `- [ ]` task.  `C-c C-f` folds the section under its heading and
   `C-c C-a` folds them all
+* A menu bar on `F10` or ``M-` ``: File, Edit, Search, View, Tools and
+  Help, and one for the mode of a Markdown, Go, nroff or git commit
+  buffer.  Each item shows the key it is bound to, and the echo line
+  says what it does.  The bar shows only while open, or stays on the
+  top row with `M-x menu-bar-mode`, where the mouse opens it
 * `nroff-mode` for manual pages, man and mdoc: `C-c C-c` shows the
   formatted page, bold and underline included, `M-n` and `M-p` move by
   line of text, `C-c C-n` and `C-c C-p` by section, and `M-q` fills
