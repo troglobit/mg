@@ -14,6 +14,8 @@ All relevant changes to the project are documented in this file.
   lists the headings, and `C-c C-x` ticks a task
 - `markdown-mode`: `C-c C-f` folds the section under its heading, and
   `C-c C-a` folds them all
+- Keys are named `M-q`, not `ESC q`, and function keys by name, `F4`
+  or `C-left`, in `where-is`, `describe-key` and `describe-bindings`
 - New `nroff-mode` for manual pages, man and mdoc, with highlighting.
   `C-c C-c` previews the formatted page in `*Man*`, `M-n` and `M-p`
   move by line of text, `M-?` counts them, `C-c C-n` and `C-c C-p`

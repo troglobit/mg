@@ -157,18 +157,31 @@ getkeyname(char *cp, size_t len, int k)
 }
 
 /*
- * The names of the n keys in keys, space separated.
+ * The names of the n keys in keys, space separated.  The sequence a
+ * function key sends goes by the name of the key, and an ESC before
+ * a key is Meta, M-, as the terminal sends it.
  */
 void
 keyseqname(char *buf, size_t len, const KCHAR *keys, int n)
 {
+	const char	*name;
 	char	*cp = buf;
-	int	 i;
+	int	 i, used;
 
 	*cp = '\0';
 	for (i = 0; i < n; i++) {
 		if (i)
 			*cp++ = ' ';
+		if ((name = ttykeyname(keys + i, n - i, &used)) != NULL) {
+			cp += strlcpy(cp, name, len - (cp - buf) - 1);
+			i += used - 1;
+			continue;
+		}
+		if (keys[i] == CCHR('[') && i + 1 < n) {
+			*cp++ = 'M';
+			*cp++ = '-';
+			i++;
+		}
 		cp = getkeyname(cp, len - (cp - buf) - 1, keys[i]);
 	}
 }

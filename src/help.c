@@ -24,7 +24,7 @@ const char *hlp = "C-h q  quick help | C-h t  tutorial | C-h b  key bindings | C
 int		 helpsh = TRUE;		/* help-text in echo buffer */
 static int	 helpset = FALSE;	/* user set it, keep hands off */
 
-static int	showall(struct buffer *, KEYMAP *, char *);
+static int	showall(struct buffer *, KEYMAP *, KCHAR *, int);
 
 /*
  * Toggle permanent display of short help text in echo buffer
@@ -263,27 +263,32 @@ wallchart(int f, int n)
 {
 	int		 m;
 	struct buffer		*bp;
+	KCHAR		 keys[MAXKEY];
 
 	if ((bp = popbuffer("*help*", popmode("view"))) == NULL)
 		return (FALSE);
 	for (m = curbp->b_nmodes; m > 0; m--) {
 		if ((addlinef(bp, "Local keybindings for mode %s:",
 				curbp->b_modes[m]->p_name) == FALSE) ||
-		    (showall(bp, curbp->b_modes[m]->p_map, "") == FALSE) ||
+		    (showall(bp, curbp->b_modes[m]->p_map, keys, 0) == FALSE) ||
 		    (addline(bp, "") == FALSE))
 			return (FALSE);
 	}
 	if ((addline(bp, "Global bindings:") == FALSE) ||
-	    (showall(bp, fundamental_map, "") == FALSE))
+	    (showall(bp, fundamental_map, keys, 0) == FALSE))
 		return (FALSE);
 	return (popselect(bp));
 }
 
+/*
+ * List the keys of map, which the depth keys in keys lead to, and
+ * of the maps under it.
+ */
 static int
-showall(struct buffer *bp, KEYMAP *map, char *prefix)
+showall(struct buffer *bp, KEYMAP *map, KCHAR *keys, int depth)
 {
 	KEYMAP	*newmap;
-	char	 buf[MAXKEY*KEYNAMESZ + 1], keybuf[KEYNAMESZ];
+	char	 buf[MAXKEY*KEYNAMESZ + 1];
 	PF	 fun;
 	int	 c;
 
@@ -295,13 +300,14 @@ showall(struct buffer *bp, KEYMAP *map, char *prefix)
 		fun = doscan(map, c, &newmap);
 		if (fun == rescan || fun == selfinsert)
 			continue;
-		getkeyname(keybuf, sizeof(keybuf), c);
-		(void)snprintf(buf, sizeof(buf), "%s%s ", prefix, keybuf);
+		keys[depth] = c;
 		if (fun == NULL) {
-			if (showall(bp, newmap, buf) == FALSE)
+			if (depth + 1 < MAXKEY &&
+			    showall(bp, newmap, keys, depth + 1) == FALSE)
 				return (FALSE);
 		} else {
-			if (addlinef(bp, "%-16s%s", buf,
+			keyseqname(buf, sizeof(buf), keys, depth + 1);
+			if (addlinef(bp, "%-15s %s", buf,
 				    function_name(fun)) == FALSE)
 				return (FALSE);
 		}

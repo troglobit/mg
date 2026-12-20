@@ -1116,6 +1116,7 @@ int		 runbuf(const char *, char *const [], struct buffer *);
 
 /* ttykbd.c X */
 void		 ttykeymapinit(void);
+const char	*ttykeyname(const KCHAR *, int, int *);
 void		 ttykeymaptidy(void);
 
 /* match.c X */

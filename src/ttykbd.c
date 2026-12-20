@@ -13,6 +13,8 @@
 #include <stdlib.h>
 
 #include "ttydef.h"
+#include <string.h>
+
 #include "def.h"
 #include "kbd.h"
 #include "funmap.h"
@@ -96,6 +98,66 @@ static const struct {
 	{ "\e[2^",  "copy-region-as-kill" },
 	{ "\e[3^",  "kill-word" },
 };
+
+/*
+ * The name of the function key that sends the sequence keys begins
+ * with, of at most n keys, or NULL.  *used gets its length.
+ */
+const char *
+ttykeyname(const KCHAR *keys, int n, int *used)
+{
+	const struct {
+		const char	*seq;
+		const char	*name;
+	} fkeys[] = {
+		{ key_up, "up" }, { key_down, "down" },
+		{ key_left, "left" }, { key_right, "right" },
+		{ key_home, "Home" }, { key_end, "End" },
+		{ key_ppage, "PgUp" }, { key_npage, "PgDn" },
+		{ key_ic, "Insert" }, { key_dc, "Delete" },
+		{ key_sic, "S-Insert" }, { key_sdc, "S-Delete" },
+		{ key_cins, "C-Insert" }, { key_cdel, "C-Delete" },
+		{ key_f1, "F1" }, { key_f2, "F2" }, { key_f3, "F3" },
+		{ key_f4, "F4" }, { key_f5, "F5" }, { key_f6, "F6" },
+		{ key_f7, "F7" }, { key_f8, "F8" }, { key_f9, "F9" },
+		{ key_f10, "F10" }, { key_f11, "F11" }, { key_f12, "F12" },
+		{ key_cup, "C-up" }, { key_cdown, "C-down" },
+		{ key_cleft, "C-left" }, { key_cright, "C-right" },
+		{ key_aup, "M-up" }, { key_adown, "M-down" },
+		{ key_aleft, "M-left" }, { key_aright, "M-right" },
+		{ key_shiftup, "S-up" }, { key_shiftdown, "S-down" },
+		{ key_shiftleft, "S-left" }, { key_shiftright, "S-right" },
+		{ key_asup, "M-S-up" }, { key_asdown, "M-S-down" },
+		{ key_asleft, "M-S-left" }, { key_asright, "M-S-right" },
+		{ key_csup, "C-S-up" }, { key_csdown, "C-S-down" },
+		{ key_csleft, "C-S-left" }, { key_csright, "C-S-right" },
+		{ key_chome, "C-Home" }, { key_cend, "C-End" },
+		{ key_cpgup, "C-PgUp" }, { key_cpgdn, "C-PgDn" },
+		{ key_shifthome, "S-Home" }, { key_shiftend, "S-End" },
+		{ key_shiftpgup, "S-PgUp" }, { key_shiftpgdn, "S-PgDn" },
+	};
+	const char	*name = NULL;
+	int	 i, j, len;
+
+	*used = 0;
+	if (n < 2 || keys[0] != CCHR('['))
+		return (NULL);
+	for (i = 0; i < (int)NELEMS(fkeys); i++) {
+		if (fkeys[i].seq == NULL)
+			continue;
+		len = strlen(fkeys[i].seq);
+		if (len > n || len <= *used)
+			continue;
+		for (j = 0; j < len && keys[j] == CHARMASK(fkeys[i].seq[j]);
+		    j++)
+			;
+		if (j == len) {
+			name = fkeys[i].name;
+			*used = len;
+		}
+	}
+	return (name);
+}
 
 /*
  * Shifted movement, like shift-select-mode in GNU Emacs: activate
