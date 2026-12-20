@@ -55,6 +55,7 @@ static int  csargs(const char *, char **, int);
 static int  csdbdir(char *, size_t);
 static int  do_cscope(int);
 static int  csexists(const char *);
+static int  csfile(const char *, const char *);
 static int  getattr(char *, struct cstokens *);
 static const char *ltrim(const char *);
 
@@ -192,8 +193,9 @@ csdbdir(char *dir, size_t n)
 		if (stat(dir[0] != '\0' ? dir : "/", &sb) == -1 ||
 		    sb.st_uid != getuid())
 			return (FALSE);
-		(void)snprintf(path, sizeof(path), "%s/cscope.out", dir);
-		if (stat(path, &sb) == 0 && S_ISREG(sb.st_mode) &&
+		if (snprintf(path, sizeof(path), "%s/cscope.out", dir) <
+		    (int)sizeof(path) &&
+		    stat(path, &sb) == 0 && S_ISREG(sb.st_mode) &&
 		    sb.st_uid == getuid())
 			break;
 		if (dir[0] == '\0')
@@ -217,19 +219,28 @@ csdbdir(char *dir, size_t n)
 static int
 csargs(const char *dir, char **argv, int build)
 {
-	char path[NFILEN];
 	int ac = 0;
 
 	argv[ac++] = "cscope";
 	if (build)
 		argv[ac++] = "-b";
-	(void)snprintf(path, sizeof(path), "%s/cscope.in.out", dir);
-	if (build || access(path, F_OK) == 0)
+	if (build || csfile(dir, "cscope.in.out"))
 		argv[ac++] = "-q";
-	(void)snprintf(path, sizeof(path), "%s/cscope.files", dir);
-	if (access(path, F_OK) == -1)
+	if (!csfile(dir, "cscope.files"))
 		argv[ac++] = "-R";
 	return (ac);
+}
+
+/* FALSE also when the path would be truncated */
+static int
+csfile(const char *dir, const char *name)
+{
+	char path[NFILEN];
+
+	if (snprintf(path, sizeof(path), "%s/%s", dir, name) >=
+	    (int)sizeof(path))
+		return (FALSE);
+	return (access(path, F_OK) == 0);
 }
 
 /*
