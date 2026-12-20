@@ -286,7 +286,7 @@ static const struct syntax syntab[] = {
 #ifdef ENABLE_COMPILE_GREP
 	{ .sy_mode = "compile", .sy_parse = compile_parse },
 #endif
-	{ NULL }
+	{ .sy_mode = NULL }
 };
 
 /*

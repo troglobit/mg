@@ -923,11 +923,12 @@ static int
 loadetags(FILE *fd, const char *fn, int depth)
 {
 	char	 fname[NFILEN], *l = NULL, *d, *name, *num, *p;
+	const char *slash;
 	size_t	 cap = 0, nlen;
 	ssize_t	 len;
 	int	 dlen, s = TRUE;
 
-	dlen = (p = strrchr(fn, '/')) != NULL ? p - fn + 1 : 0;
+	dlen = (slash = strrchr(fn, '/')) != NULL ? slash - fn + 1 : 0;
 	fname[0] = '\0';
 	while (s == TRUE && (len = getline(&l, &cap, fd)) != -1) {
 		if (len > 0 && l[len - 1] == '\n')

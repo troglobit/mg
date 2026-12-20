@@ -752,7 +752,7 @@ static struct maps_s map_table[] = {
 #ifdef ENABLE_HELP
 	{ .p_map = (KEYMAP *)&helpmap, .p_name = "help" },
 #endif
-	{ NULL }
+	{ .p_map = NULL }
 };
 
 struct maps_s *maps;
