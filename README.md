@@ -162,6 +162,7 @@ files listed, and can be turned on by hand with its `M-x` command:
 | `m4`       | `m4-mode`           | `configure.ac`, `configure.in`, `*.m4`                                               |
 | `make`     | `makefile-mode`     | `Makefile`, `Makefile.am`, `Makefile.in`, `*.mk`, ...                                |
 | `markdown` | `markdown-mode`     | `*.md`, `*.markdown`                                                                 |
+| `nroff`    | `nroff-mode`        | `*.1` to `*.9`, `*.man`, `*.mdoc`                                                    |
 | `python`   | `python-mode`       | `*.py`, scripts run by python                                                        |
 | `sh`       | `shell-script-mode` | `*.sh`, `.bashrc`, `.profile`, scripts run by sh, bash, ...                          |
 | `text`     | `text-mode`         | `*.txt`, `README`, `NEWS`, `TODO`, ...                                               |
@@ -261,7 +262,7 @@ New features include, but are not limited to:
   in UTF-8 locales, with double-width CJK taking two columns
 * Syntax highlighting in buffers with a language mode, `c`, `cmake`,
   `conf`, `diff`, `git-commit`, `go`, `m4`, `makefile`, `markdown`,
-  `python`, `shell-script`, `yaml`, and `yang`, toggled with
+  `nroff`, `python`, `shell-script`, `yaml`, and `yang`, toggled with
   `M-x font-lock-mode`.
   The mode follows the file name, or the `#!` line, and sets the buffer
   up for it: hard tabs for makefiles and Go, spaces for python and YAML
@@ -273,6 +274,10 @@ New features include, but are not limited to:
   heading, `C-c C-t` lists the headings to jump to, and `C-c C-x` ticks
   a `- [ ]` task.  `C-c C-f` folds the section under its heading and
   `C-c C-a` folds them all
+* `nroff-mode` for manual pages, man and mdoc: `C-c C-c` shows the
+  formatted page, bold and underline included, `M-n` and `M-p` move by
+  line of text, `C-c C-n` and `C-c C-p` by section, and `M-q` fills
+  the text without touching the requests
 * `yang-mode` for YANG modules: TAB and RET indent by the braces, and
   `M-q` fills a description
 * `compile` and `grep` run in the background, with the output colored

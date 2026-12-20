@@ -109,6 +109,9 @@ endif
 if MODE_MARKDOWN
 mg_SOURCES     += mdmode.c
 endif
+if MODE_NROFF
+mg_SOURCES     += nroffmode.c
+endif
 if MODE_PYTHON
 mg_SOURCES     += pymode.c
 endif

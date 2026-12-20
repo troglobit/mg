@@ -17,6 +17,7 @@
 
 static int		 commentcol = 40; /* where a comment after code goes */
 static const char	*cstart, *cend;	/* the buffer's delimiters */
+static const char	*cafter;	/* cstart after text on the line */
 
 /*
  * Set the comment column, from the argument or a prompt.
@@ -50,7 +51,7 @@ setcommentcol(int f, int n)
 static int
 csyntax(void)
 {
-	if (!syn_comment(curbp, &cstart, &cend))
+	if (!syn_comment(curbp, &cstart, &cend, &cafter))
 		return (dobeep_msg("No comment syntax for this mode"));
 	return (TRUE);
 }
@@ -60,9 +61,9 @@ csyntax(void)
  * and cend when the mode closes its comments.
  */
 static int
-opencomment(void)
+opencomment(const char *start)
 {
-	return (insstr(cstart) && insstr(" "));
+	return (insstr(start) && insstr(" "));
 }
 
 static int
@@ -127,7 +128,7 @@ commentout(int f, int n)
 	if ((i = codeat(curwp->w_dotp)) < 0)
 		return (TRUE);
 	curwp->w_doto = i;
-	if (!opencomment())
+	if (!opencomment(cstart))
 		return (FALSE);
 	(void)gotoeol(FFRAND, 1);
 	return (closecomment());
@@ -226,7 +227,8 @@ int
 commentdwim(int f, int n)
 {
 	struct line	*lp;
-	int	 col, doto, i, s;
+	const char	*start;
+	int	 col, doto, i, k, s;
 
 	if (!csyntax())
 		return (FALSE);
@@ -241,8 +243,9 @@ commentdwim(int f, int n)
 			curwp->w_doto = i;
 			return (ldelete(llength(lp) - i, KFORW));
 		}
-		if (matchat(lp, i, cstart) != 0) {
-			i += strlen(cstart);
+		if ((k = matchat(lp, i, cstart)) != 0 ||
+		    (k = matchat(lp, i, cafter)) != 0) {
+			i += k;
 			if (i < llength(lp) && lgetc(lp, i) == ' ')
 				i++;
 		}
@@ -251,13 +254,15 @@ commentdwim(int f, int n)
 		return (TRUE);
 	}
 	undo_boundary_enable(FFRAND, 0);
+	start = cstart;
 	if (codeat(lp) >= 0) {
 		(void)gotoeol(FFRAND, 1);
 		(void)delwhite(FFRAND, 1);
 		col = getcolpos(curwp);
 		linsert(col < commentcol ? commentcol - col : 1, ' ');
+		start = cafter;
 	}
-	s = opencomment();
+	s = opencomment(start);
 	doto = curwp->w_doto;
 	if (s)
 		s = closecomment();

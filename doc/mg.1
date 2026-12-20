@@ -1,7 +1,7 @@
 .\"	$OpenBSD: mg.1,v 1.138 2024/07/09 14:51:37 op Exp $
 .\" This file is in the public domain.
 .\"
-.Dd $Mdocdate: November 30 2026 $
+.Dd $Mdocdate: December 20 2026 $
 .Dt MG 1
 .Os
 .Sh NAME
@@ -135,8 +135,10 @@ Commands that run other programs are disabled:
 .Ic compile ,
 .Ic grep ,
 .Ic diff-buffer-with-file ,
-all of dired, the cscope, version control and go-mode commands, and
-the project commands that run a program.
+all of dired, the cscope, version control and go-mode commands, the
+preview of
+.Ic nroff-mode ,
+and the project commands that run a program.
 The startup file is not read and
 .Fl b
 and
@@ -1991,6 +1993,46 @@ Naming it in the startup file does the same, since there is no buffer
 there yet to toggle it in.
 .It Ic not-modified
 Turn off the modified flag in the current buffer.
+.It Ic nroff-mode
+Toggle nroff mode, for manual pages written with the
+.Xr man 7
+or
+.Xr mdoc 7
+macros.
+It selects the nroff rules for syntax highlighting: the request or
+macro that starts a line, section headings, the mdoc macros called
+among the arguments of another, quoted arguments, escapes such as
+.Ql \efB
+and
+.Ql \e(em ,
+and comments.
+M-n and M-p move to the next and the previous line of text, past the
+lines of requests, and M-? counts the lines of text in the region.
+C-c C-n and C-c C-p move to the next and the previous section or
+subsection heading.
+A request ends a paragraph the way a blank line does, so
+.Ic fill-paragraph ,
+.Ic fill-region
+and
+.Ic auto-fill-mode
+leave the requests on lines of their own.
+M-; comments with
+.Ql .\e\(dq
+on a line of its own and
+.Ql \e\(dq
+after text, see
+.Ic comment-dwim .
+C-c C-c formats the buffer as it stands, saved or not, and shows the
+page in the
+.Dq *Man*
+buffer, as wide as the screen, with its bold and underlined text.
+q closes it.
+The page is formatted by
+.Xr mandoc 1
+when it is installed, otherwise by
+.Xr man 1 ,
+and what they have to say about the source is shown with it.
+Files named *.1 to *.9, *.man and *.mdoc get the mode automatically.
 .It Ic open-line
 Open up some blank space.
 Essentially, insert

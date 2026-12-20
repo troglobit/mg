@@ -170,6 +170,11 @@ static int	 diff_parse(const struct line *, int, char *);
 #ifdef MODE_MARKDOWN
 static int	 md_parse(const struct line *, int, char *);
 #endif
+#ifdef MODE_NROFF
+static int	 nroff_parse(const struct line *, int, char *);
+
+#define NROFF_REQUEST	1	/* a request or macro line */
+#endif
 #ifdef MODE_YAML
 static int	 yaml_parse(const struct line *, int, char *);
 #endif
@@ -201,6 +206,8 @@ struct syntax {
 	const char	 *sy_mce;	/* multiline comment end	*/
 	const char	 *sy_cstart;	/* what comments text out ...	*/
 	const char	 *sy_cend;	/* ... and closes it, if needed	*/
+	const char	 *sy_cafter;	/* ... or opens it after text on
+					 * the line, when that differs	*/
 	int		  sy_preproc;	/* #directive lines		*/
 	const char	 *sy_dollar;	/* chars a $variable reference
 					 * may start with; { and ( also
@@ -270,6 +277,11 @@ static const struct syntax syntab[] = {
 	{ .sy_mode = "markdown", .sy_parse = md_parse,
 	    .sy_cstart = "<!--", .sy_cend = "-->" },
 #endif
+#ifdef MODE_NROFF
+	{ .sy_mode = "nroff", .sy_parse = nroff_parse, .sy_cstart = ".\\\"",
+	    .sy_cafter = "\\\"", .sy_verbatim = NROFF_REQUEST },
+	{ .sy_mode = "man", .sy_parse = man_parse },
+#endif
 #ifdef MODE_YAML
 	{ .sy_mode = "yaml", .sy_parse = yaml_parse, .sy_cstart = "#" },
 #endif
@@ -310,13 +322,15 @@ syntax_lookup(struct buffer *bp)
  * has no comment syntax.
  */
 int
-syn_comment(struct buffer *bp, const char **start, const char **end)
+syn_comment(struct buffer *bp, const char **start, const char **end,
+    const char **after)
 {
 	const struct syntax	*sy = syntax_lookup(bp);
 
 	if (sy == NULL || sy->sy_cstart == NULL)
 		return (FALSE);
 	*start = sy->sy_cstart;
+	*after = sy->sy_cafter != NULL ? sy->sy_cafter : sy->sy_cstart;
 	*end = sy->sy_cend != NULL ? sy->sy_cend : "";
 	return (TRUE);
 }
@@ -675,7 +689,7 @@ conf_lead(const struct line *lp, char *attr)
 #endif
 
 #if defined(MODE_DIFF) || defined(MODE_GIT) || defined(MODE_MARKDOWN) || \
-    defined(MODE_YAML) || defined(ENABLE_VC)
+    defined(MODE_NROFF) || defined(MODE_YAML) || defined(ENABLE_VC)
 /*
  * The index of the next occurrence of c at or after i, or the
  * line length when not found.
@@ -1485,6 +1499,109 @@ json_parse(const struct line *lp, int incom, char *attr)
 			i++;
 	}
 	return (incom);
+}
+#endif
+
+#ifdef MODE_NROFF
+/* The mdoc macros that are called when they stand as an argument. */
+static const char mdoc_callable[] =
+    " Ac Ad An Ao Ap Aq Ar At Bc Bo Bq Brc Bro Brq Bsx Bx Cd Cm Dc Do Dq"
+    " Dv Dx Ec Em En Eo Er Es Ev Fa Fc Fl Fn Fr Ft Fx Ic In Li Lk Ms Mt"
+    " Nm No Ns Nx Oc Oo Op Ot Ox Pa Pc Po Pq Qc Ql Qo Qq Sc So Sq Sx Sy"
+    " Ta Tn Ux Va Vt Xc Xo Xr ";
+
+/*
+ * Length of the escape that starts with the backslash at i: \(em and
+ * \[em] name a character, and \fB, \f(CW, \*(lq and their like take a
+ * name the same way.  Any other is the one character.
+ */
+static int
+roff_escape(const struct line *lp, int i)
+{
+	int	 c, j = i + 1, len = llength(lp);
+
+	if (j >= len)
+		return (1);
+	c = lgetc(lp, j);
+	if (c != '\0' && strchr("*FMVYfgkmns", c) != NULL && j + 1 < len)
+		c = lgetc(lp, ++j);
+	if (c == '(')
+		j += 2;
+	else if (c == '[')
+		j = scanto(lp, j, ']');
+	j++;
+	return ((j < len ? j : len) - i);
+}
+
+/*
+ * Nroff, as written for a manual page.  A line that starts with a dot
+ * or a quote is a request or a macro: its name is a keyword, and the
+ * text of a section heading stands out.  On an mdoc line the macros
+ * called among the arguments are types, since a word that happens to
+ * name one is called too.  Escapes are colored anywhere, and \" starts
+ * a comment.  No state crosses a line: the one returned marks the
+ * line as a request, which filling must leave on a line of its own.
+ */
+static int
+nroff_parse(const struct line *lp, int state, char *attr)
+{
+	char	 word[8];
+	int	 c, head = 0, i = 0, j, len = llength(lp), mdoc = 0, req;
+
+	req = len > 0 && (lgetc(lp, 0) == '.' || lgetc(lp, 0) == '\'');
+	state = req ? NROFF_REQUEST : 0;
+	if (attr == NULL)
+		return (state);
+	if (req) {
+		for (i = 1; i < len && isblank(lgetc(lp, i)); i++)
+			;
+		for (j = i; j < len && !isspace(lgetc(lp, j)) &&
+		    lgetc(lp, j) != '\\'; j++)
+			;
+		/* a comment on its own line, dot and all */
+		if (j == i && matchat(lp, j, "\\\"")) {
+			setattrs(attr, 0, len, SYN_COMMENT);
+			return (state);
+		}
+		setattrs(attr, 0, j, SYN_KEYWORD);
+		mdoc = j - i >= 2 && isupper(lgetc(lp, i)) &&
+		    islower(lgetc(lp, i + 1));
+		head = j - i == 2 && lgetc(lp, i) == 'S' &&
+		    strchr("HhSs", lgetc(lp, i + 1)) != NULL;
+		if (head)
+			setattrs(attr, j, len - j, SYN_HEADING);
+		i = j;
+	}
+	for (; i < len; i = j) {
+		c = lgetc(lp, i);
+		j = i + 1;
+		if (c == '\\') {
+			if (j < len && (lgetc(lp, j) == '"' ||
+			    lgetc(lp, j) == '#')) {
+				setattrs(attr, i, len - i, SYN_COMMENT);
+				break;
+			}
+			j = i + roff_escape(lp, i);
+			setattrs(attr, i, j - i, SYN_PREPROC);
+		} else if (!req || head)
+			continue;
+		else if (c == '"') {
+			j = scanto(lp, j, '"');
+			if (j < len)
+				j++;
+			setattrs(attr, i, j - i, SYN_STRING);
+		} else if (mdoc && isupper(c) && isspace(lgetc(lp, i - 1))) {
+			while (j < len && isalnum(lgetc(lp, j)))
+				j++;
+			if (j - i > 3 || (j < len && !isspace(lgetc(lp, j))))
+				continue;
+			(void)snprintf(word, sizeof(word), " %.*s ", j - i,
+			    ltext(lp) + i);
+			if (strstr(mdoc_callable, word) != NULL)
+				setattrs(attr, i, j - i, SYN_TYPE);
+		}
+	}
+	return (state);
 }
 #endif
 

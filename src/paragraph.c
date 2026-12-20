@@ -250,7 +250,7 @@ fillpara(int f, int n)
 	startlp = curwp->w_dotp;
 	startline = curwp->w_dotline;
 	if (syn_verbatim(curbp, startlp, NULL))
-		return (dobeep_msg("Cannot fill a diff"));
+		return (dobeep_msg("No text to fill here"));
 
 	bon = undo_boundary_enable(FFRAND, 0);
 

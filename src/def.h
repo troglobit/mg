@@ -745,6 +745,8 @@ void		 keyseqname(char *, size_t, const KCHAR *, int);
 #define SYN_QUOTE	8
 #define SYN_MATCH	9	/* search match, display only	*/
 #define SYN_LINK	10	/* a URL, display only		*/
+#define SYN_BOLD	11	/* bold and underlined text of	*/
+#define SYN_ULINE	12	/* a formatted manual page	*/
 
 /* what the yang rules leave open at the end of a line */
 #define YANG_COMMENT	1
@@ -756,7 +758,8 @@ struct syntax;
 #ifdef ENABLE_SYNTAX
 const struct syntax *syntax_lookup(struct buffer *);
 int		 syn_multiline(struct buffer *);
-int		 syn_comment(struct buffer *, const char **, const char **);
+int		 syn_comment(struct buffer *, const char **, const char **,
+		     const char **);
 int		 matchat(const struct line *, int, const char *);
 int		 syn_parse(const struct syntax *, const struct line *,
 		     int, char *);
@@ -775,6 +778,7 @@ void		 syn_annotate(const struct syntax *);
 #define syn_annotate(sy)		do { } while (0)
 #define syn_parse(sy, lp, st, attr)	0
 #endif
+int		 man_parse(const struct line *, int, char *);
 
 /* what git format-patch --cover-letter leaves for the subject and blurb */
 #define MAIL_SUBJECT	"*** SUBJECT HERE ***"

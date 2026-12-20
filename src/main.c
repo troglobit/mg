@@ -227,6 +227,7 @@ main(int argc, char **argv)
 		extern void jsonmode_init(void);
 		extern void shmode_init(void);
 		extern void mdmode_init(void);
+		extern void nroffmode_init(void);
 		extern void m4mode_init(void);
 		extern void cmakemode_init(void);
 		extern void mkmode_init(void);
@@ -286,6 +287,9 @@ main(int argc, char **argv)
 #endif
 #ifdef MODE_MARKDOWN
 		mdmode_init();
+#endif
+#ifdef MODE_NROFF
+		nroffmode_init();
 #endif
 #ifdef MODE_M4
 		m4mode_init();

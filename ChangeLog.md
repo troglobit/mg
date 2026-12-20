@@ -14,6 +14,11 @@ All relevant changes to the project are documented in this file.
   lists the headings, and `C-c C-x` ticks a task
 - `markdown-mode`: `C-c C-f` folds the section under its heading, and
   `C-c C-a` folds them all
+- New `nroff-mode` for manual pages, man and mdoc, with highlighting.
+  `C-c C-c` previews the formatted page in `*Man*`, `M-n` and `M-p`
+  move by line of text, `M-?` counts them, `C-c C-n` and `C-c C-p`
+  move by section, and `M-q` fills text and leaves the requests alone.
+  Enabled automatically for `*.1` to `*.9`, `*.man` and `*.mdoc` files
 - `q` closes the `*Shell Command Output*` buffer
 - TAB completes file names in the `shell-command`, `compile` and
   `grep` prompts
