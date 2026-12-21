@@ -3,90 +3,47 @@ Change Log
 
 All relevant changes to the project are documented in this file.
 
-[5.0][] - 2026-12-xx
---------------------
+[v5.0][] - 2026-12-21
+---------------------
 
 ### Changes
 
-- `M-q` in a Markdown table aligns its columns
-- `M-RET` in `markdown-mode` starts a new list item
-- `markdown-mode`: `C-c C-n` and `C-c C-p` move by heading, `C-c C-t`
-  lists the headings, and `C-c C-x` ticks a task
-- `markdown-mode`: `C-c C-f` folds the section under its heading, and
-  `C-c C-a` folds them all
-- New `c++-mode` for `*.cc`, `*.cpp`, `*.hpp` and friends: `c-mode`
-  with the keywords of C++, where `class`, `new` and `this` stay plain
-  names in C.  A `::` no longer indents its line as a label
-- New `kconfig-mode` with syntax highlighting, for the `Kconfig` and
-  `Config.in` files of the kernel, Buildroot and BusyBox
-- New `gitignore-mode` and `gitattributes-mode` with syntax
-  highlighting, for `.gitignore`, `.dockerignore` and `.gitattributes`.
-  `.gitmodules` and the `config` of a repository get `conf-mode`
-- New `dts-mode` with syntax highlighting, for device tree sources
-- New `hexl-mode` shows the bytes of the buffer as a hex dump and
-  lets them be patched, by hex digit or by character.  Saving writes
-  the bytes back.  `hexl-find-file` opens a file that way
-- New `org-mode` for `*.org` files: highlighting, `TAB` and `S-TAB`
-  fold sections, `M-RET` starts a heading or list item, `C-c C-t` steps
-  through TODO and DONE, `C-c C-c` ticks a check box, and `M-up` and
-  `M-down` move a subtree.  The outline and task list only, there is
-  no agenda
-- New `awk-mode` with syntax highlighting and the indentation of
-  `c-mode`, for `*.awk` and scripts run by awk
-- New `rst-mode` for reStructuredText: highlighting, `C-c C-n` and
-  `C-c C-p` move by section title, `C-c C-t` lists them, and `C-c =`
-  makes the row under a title as long as the title
-- New menu bar, opened with `F10` or ``M-` ``: the arrow keys or the
-  underlined letters pick a menu and an item, `C-g` or `ESC ESC` close
-  it.  `menu-bar-mode` keeps it on the top row, for the mouse.  The
-  echo line says what the selected item does, an item that is on has
-  a mark, and Markdown, Go, nroff and git commit buffers get a menu
-  of their own
-- The startup hint on the echo line starts with `F10  menu`
-- Keys are named `M-q`, not `ESC q`, and function keys by name, `F4`
-  or `C-left`, in `where-is`, `describe-key` and `describe-bindings`
-- `F10` no longer exits; `C-x C-c` does
-- New `nroff-mode` for manual pages, man and mdoc, with highlighting.
-  `C-c C-c` previews the formatted page in `*Man*`, `M-n` and `M-p`
-  move by line of text, `M-?` counts them, `C-c C-n` and `C-c C-p`
-  move by section, and `M-q` fills text and leaves the requests alone.
-  Enabled automatically for `*.1` to `*.9`, `*.man` and `*.mdoc` files
-- `q` closes the `*Shell Command Output*` buffer
-- TAB completes file names in the `shell-command`, `compile` and
-  `grep` prompts
-- New `dabbrev-expand` on `M-/` completes the word before dot from
-  the words in the buffers
-- New option `-c command`: a save is written only when the command
-  accepts the new text, also with `-s -S`
-- New `find-file-at-point`, on `C-c C-o` and control-click, follows a
-  Markdown link, URL or `file:line`, and `M-,` goes back
+- New menu bar on `F10` or ``M-` ``, controlled with the arrow keys,
+  the underlined letters or the mouse.  Activating `menu-bar-mode`
+  makes it persistent on the top row.  Some major modes have their own
+  menu.  Note, this changes the `F10` keybinding from save + exit
+- Mouse support: click to move, drag to mark, wheel to scroll, see
+  `xterm-mouse-mode` in the manual for more information
+- Kills go to the terminal clipboard and primary selection, OSC 52,
+  see `clipboard-mode`
+- Bracketed paste: pasted text is inserted as-is and undone in one go
+- Auto-save to `#file#`, with `recover-this-file` to read it back, and
+  `lock-file-mode` to lock the file of a changed buffer
+- New `org-mode` with fold sections, step through TODO and DONE, tick
+  check boxes and move subtrees.  Limited implementation
+- New `hexl-mode` and `hexl-find-file`, to view and patch binary files
+- New `nroff-mode` for manual pages, with keybindings
+- New `c++-mode`, `awk-mode`, `rst-mode`, `dts-mode`, `kconfig-mode`,
+  `gitignore-mode` and `gitattributes-mode`
+- `markdown-mode`: `M-q` aligns a table, `M-RET` starts a list item,
+  and new commands to move by heading, fold sections and tick tasks
+- EditorConfig support, see `editorconfig-mode`
+- Merge conflicts are highlighted, with `smerge-` commands on `C-c ^`
+- New `find-file-at-point` on `C-c C-o` and control-click, `M-,` goes
+  back.  URLs are terminal hyperlinks, OSC 8
+- New `dabbrev-expand` on `M-/`
+- New option `-c command`, to check each save with a command
+- TAB now completes file names in the `shell-command`, `compile` and
+  `grep` prompts, and `q` closes `*Shell Command Output*`
+- Keys are named `M-q` and `F4` in the help, not `ESC q` and `ESC O S`
 - `next-error` also takes `file: line 12:`, the form of `sshd -t`
-- URLs are underlined and made terminal hyperlinks, OSC 8
-- Bracketed paste: text pasted into the terminal is inserted as it is,
-  not re-indented, and undone in one step
-- Mouse support: click to move, drag to mark, wheel to scroll.  Turn
-  it off with `xterm-mouse-mode`
-- Kills go to the terminal clipboard and primary selection too, OSC 52.
-  Turn it off with `clipboard-mode`; `--disable-primary` leaves the
-  primary selection alone
-- New `lock-file-mode`: a changed buffer locks its file with `.#file`,
-  and a file someone else has locked is reported
-- Auto-save: unsaved changes go to `#file#` every 30 seconds and on a
-  hangup, and the new `recover-this-file` reads them back
-- EditorConfig support: `.editorconfig` sets tabs or spaces, the tab
-  width and the fill column, `editorconfig-mode` turns it off
-- Merge conflict markers are highlighted, and the new `smerge-` commands
-  on `C-c ^` move between conflicts and resolve them
 
 ### Fixes
 
 - Commands a mode adds to `delete-selection-mode`, like `}` in C mode,
   replace the active region
-- Syntax highlighting colored the first digits of a word that is not
-  a number, like `3rd`, `10ms` and the `8` of `v4.8`.  A version like
-  `5.0-rc1` is colored whole in shell, m4, make, CMake and conf files,
-  and so are the suffixes of C, `10UL` and `1.5f`, exponents, and `0b`
-  and `0o` numbers
+- Syntax highlighting of numbers: `3rd` and `10ms` are not numbers,
+  and `0x1fUL`, `1e-5f` and a version like `5.0-rc1` are colored whole
 
 
 [v4.8][] - 2026-11-30

@@ -1,30 +1,40 @@
-mg2a (5.0~rc1) unstable; urgency=medium
+mg2a (5.0) unstable; urgency=medium
 
-  * New menu bar on F10 or M-`, with a menu of their own for Markdown,
-    Org, reStructuredText, Go, nroff, hexl and git commit buffers
-  * New modes: org-mode, hexl-mode, nroff-mode with a preview of the
-    page, c++-mode, awk-mode, rst-mode, dts-mode, kconfig-mode,
+  * New menu bar on F10 or M-`, controlled with the arrow keys, the
+    underlined letters or the mouse.  Activating menu-bar-mode makes
+    it persistent on the top row.  Some major modes have their own
+    menu.  Note, this changes the F10 keybinding from save + exit
+  * Mouse support: click to move, drag to mark, wheel to scroll, see
+    xterm-mouse-mode in the manual for more information
+  * Kills go to the terminal clipboard and primary selection, OSC 52,
+    see clipboard-mode
+  * Bracketed paste: pasted text is inserted as-is and undone in one go
+  * Auto-save to #file#, with recover-this-file to read it back, and
+    lock-file-mode to lock the file of a changed buffer
+  * New org-mode with fold sections, step through TODO and DONE, tick
+    check boxes and move subtrees.  Limited implementation
+  * New hexl-mode and hexl-find-file, to view and patch binary files
+  * New nroff-mode for manual pages, with keybindings
+  * New c++-mode, awk-mode, rst-mode, dts-mode, kconfig-mode,
     gitignore-mode and gitattributes-mode
-  * markdown-mode: M-q aligns a table, M-RET starts a list item, move
-    by heading, list the headings, fold sections and tick tasks
-  * Mouse support: click to move, drag to mark, wheel to scroll
-  * Kills go to the terminal clipboard and primary selection, OSC 52
-  * Bracketed paste: pasted text is inserted as it is, one undo
-  * Auto-save to #file# and recover-this-file, and lock-file-mode
+  * markdown-mode: M-q aligns a table, M-RET starts a list item, and
+    new commands to move by heading, fold sections and tick tasks
   * EditorConfig support, see editorconfig-mode
-  * New smerge commands on C-c ^, for merge conflicts
-  * New find-file-at-point on C-c C-o and control-click, URLs are
-    terminal hyperlinks
+  * Merge conflicts are highlighted, with smerge- commands on C-c ^
+  * New find-file-at-point on C-c C-o and control-click, M-, goes
+    back.  URLs are terminal hyperlinks, OSC 8
   * New dabbrev-expand on M-/
   * New option -c command, to check each save with a command
-  * TAB completes file names in the shell-command, compile and grep
-    prompts, and q closes the shell command output
+  * TAB now completes file names in the shell-command, compile and
+    grep prompts, and q closes *Shell Command Output*
   * Keys are named M-q and F4 in the help, not ESC q and ESC O S
-  * F10 opens the menu and no longer exits, C-x C-c does
+  * next-error also takes "file: line 12:", the form of sshd -t
   * Fix commands a mode adds to delete-selection-mode, like } in
     c-mode, which did not replace the active region
+  * Fix syntax highlighting of numbers: 3rd and 10ms are not numbers,
+    and 0x1fUL, 1e-5f and a version like 5.0-rc1 are colored whole
 
- -- Joachim Wiberg <troglobit@gmail.com>  Mon, 21 Dec 2026 08:00:00 +0100
+ -- Joachim Wiberg <troglobit@gmail.com>  Mon, 21 Dec 2026 09:31:00 +0100
 
 mg2a (4.8) unstable; urgency=medium
 
