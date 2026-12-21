@@ -244,6 +244,16 @@ static const struct menu menus[] = {
 		{ "&Leave Hexl Mode", "hexl-mode-exit",
 		    "Back to the text of the buffer" },
 	} },
+	{ "&Rst", "rst", {
+		{ "&Next Section", "rst-forward-section",
+		    "Go to the next section title" },
+		{ "&Previous Section", "rst-backward-section",
+		    "Go to the previous section title" },
+		{ "&Contents", "rst-toc", "List the titles, to jump to one" },
+		LINE,
+		{ "&Adjust Title", "rst-adjust",
+		    "Make the row under the title as long as the title" },
+	} },
 	{ "&Git", "git-commit", {
 		{ "&Commit", "git-commit-finish",
 		    "Save the message and commit" },

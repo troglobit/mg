@@ -33,6 +33,9 @@ All relevant changes to the project are documented in this file.
   no agenda
 - New `awk-mode` with syntax highlighting and the indentation of
   `c-mode`, for `*.awk` and scripts run by awk
+- New `rst-mode` for reStructuredText: highlighting, `C-c C-n` and
+  `C-c C-p` move by section title, `C-c C-t` lists them, and `C-c =`
+  makes the row under a title as long as the title
 - New menu bar, opened with `F10` or ``M-` ``: the arrow keys or the
   underlined letters pick a menu and an item, `C-g` or `ESC ESC` close
   it.  `menu-bar-mode` keeps it on the top row, for the mouse.  The

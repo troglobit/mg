@@ -133,6 +133,9 @@ endif
 if MODE_PYTHON
 mg_SOURCES     += pymode.c
 endif
+if MODE_RST
+mg_SOURCES     += rstmode.c
+endif
 if MODE_SH
 mg_SOURCES     += shmode.c
 endif

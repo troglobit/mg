@@ -224,6 +224,18 @@ static int	 nroff_parse(const struct line *, int, char *);
 
 #define NROFF_REQUEST	1	/* a request or macro line */
 #endif
+#ifdef MODE_RST
+static int	 rst_parse(const struct line *, int, char *);
+
+/*
+ * The state is a block of indented lines that are not text: its
+ * kind, and from bit 2 its indent plus one, zero before its first
+ * line has been seen.
+ */
+#define RST_LITERAL	1
+#define RST_COMMENT	2
+#define RST_KIND	3
+#endif
 #ifdef MODE_YAML
 static int	 yaml_parse(const struct line *, int, char *);
 #endif
@@ -357,6 +369,10 @@ static const struct syntax syntab[] = {
 #ifdef MODE_ORG
 	{ .sy_mode = "org", .sy_parse = org_parse, .sy_cstart = "#",
 	    .sy_verbatim = ORG_BLOCK },
+#endif
+#ifdef MODE_RST
+	{ .sy_mode = "rst", .sy_parse = rst_parse, .sy_cstart = "..",
+	    .sy_verbatim = RST_LITERAL },
 #endif
 #ifdef MODE_YAML
 	{ .sy_mode = "yaml", .sy_parse = yaml_parse, .sy_cstart = "#" },
@@ -1859,6 +1875,152 @@ org_parse(const struct line *lp, int state, char *attr)
 	return (0);
 }
 #endif
+
+#ifdef MODE_RST
+/* The directives whose body is not reStructuredText */
+static const char *rst_literal[] = {
+	"code", "code-block", "math", "parsed-literal", "raw", "sourcecode",
+	NULL
+};
+
+/*
+ * Inline markup from i: ``literal``, `interpreted` text and links,
+ * :role:`text`, **strong**, *emphasis* and |substitutions|.
+ */
+static void
+rst_text(const struct line *lp, int i, char *attr)
+{
+	int	 c, cls, j, k, len = llength(lp), n, sep = 1;
+
+	for (; i < len; sep = !isalnum(c), i++) {
+		c = lgetc(lp, i);
+		if (!sep || (c != '`' && c != '*' && c != '|' && c != ':'))
+			continue;
+		/* a role in front of its text */
+		k = i;
+		if (c == ':') {
+			for (j = i + 1; j < len && (isalnum(lgetc(lp, j)) ||
+			    strchr("-_.+:", lgetc(lp, j)) != NULL); j++)
+				;
+			if (j <= i + 2 || j >= len || lgetc(lp, j) != '`' ||
+			    lgetc(lp, j - 1) != ':')
+				continue;
+			setattrs(attr, i, j - i, SYN_PREPROC);
+			i = j;
+			c = '`';
+		}
+		/* the delimiter may be doubled */
+		n = i + 1 < len && lgetc(lp, i + 1) == c && c != '|' ? 2 : 1;
+		if (i + n >= len || isspace(lgetc(lp, i + n)))
+			continue;
+		for (j = i + n + 1; j < len; j++)
+			if (lgetc(lp, j) == c && !isspace(lgetc(lp, j - 1)) &&
+			    (n == 1 || (j + 1 < len && lgetc(lp, j + 1) == c)))
+				break;
+		if (j >= len)
+			continue;
+		j += n;
+		cls = c == '*' ? (n == 2 ? SYN_BOLD : SYN_ULINE) :
+		    c == '|' ? SYN_TYPE : SYN_STRING;
+		/* `text`_ is a link, and so is `text`__ */
+		if (c == '`' && n == 1 && k == i && j < len &&
+		    lgetc(lp, j) == '_') {
+			cls = SYN_PREPROC;
+			j += j + 1 < len && lgetc(lp, j + 1) == '_' ? 2 : 1;
+		}
+		setattrs(attr, i, j - i, cls);
+		i = j - 1;
+		c = ' ';
+	}
+}
+
+/*
+ * reStructuredText: titles by the adornment under them, directives,
+ * comments, literal blocks, field and list markers, inline markup.
+ */
+static int
+rst_parse(const struct line *lp, int state, char *attr)
+{
+	const char	**w;
+	int	 c, col, i, ind = state >> 2, j, kind = state & RST_KIND;
+	int	 len = llength(lp);
+
+	col = lineindent(lp, &i);
+	if (i >= len)
+		return (state);
+	if (kind && ind == 0) {
+		/* the block is the indented lines that follow, if any */
+		if (col > 0)
+			ind = col + 1;
+		else
+			kind = 0;
+	}
+	if (kind && col >= ind - 1) {
+		setattrs(attr, 0, len, kind == RST_LITERAL ? SYN_QUOTE :
+		    SYN_COMMENT);
+		return (kind | ind << 2);
+	}
+	kind = 0;
+
+	if (rst_adornment(lp) || (col == 0 && rst_adornment(lforw(lp)) &&
+	    llength(lforw(lp)) >= len)) {
+		setattrs(attr, 0, len, SYN_HEADING);
+		return (0);
+	}
+	c = lgetc(lp, i);
+	if (matchat(lp, i, "..") && (i + 2 == len || lgetc(lp, i + 2) == ' ')) {
+		for (j = i + 3; j < len && !isspace(lgetc(lp, j)); j++)
+			;
+		if (j - i > 5 && matchat(lp, j - 2, "::")) {
+			/* a directive */
+			setattrs(attr, i, j - i, SYN_PREPROC);
+			for (w = rst_literal; *w != NULL; w++)
+				if (matchat(lp, i + 3, *w) == j - 2 - (i + 3))
+					kind = RST_LITERAL;
+			rst_text(lp, j, attr);
+		} else if (i + 3 < len && strchr("_[|", lgetc(lp, i + 3)) != NULL) {
+			/* a link target, a footnote or a substitution */
+			setattrs(attr, i, j - i, SYN_TYPE);
+			rst_text(lp, j, attr);
+		} else {
+			setattrs(attr, i, len - i, SYN_COMMENT);
+			kind = RST_COMMENT;
+		}
+		return (kind);
+	}
+	/* a paragraph that ends in :: has a literal block after it */
+	if (len >= 2 && matchat(lp, len - 2, "::"))
+		kind = RST_LITERAL;
+	if (attr == NULL)
+		return (kind);
+	if (c == ':' && i + 1 < len && !isspace(lgetc(lp, i + 1))) {
+		/* a field, as :Author: and the :options: of a directive */
+		for (j = i + 1; j < len && lgetc(lp, j) != ':'; j++)
+			;
+		if (j < len && (j + 1 == len || lgetc(lp, j + 1) == ' ')) {
+			setattrs(attr, i, j + 1 - i, SYN_PREPROC);
+			i = j + 1;
+		}
+	} else if ((c == '-' || c == '*' || c == '+') && i + 1 < len &&
+	    lgetc(lp, i + 1) == ' ') {
+		setattr(attr, i, SYN_KEYWORD);
+		i += 2;
+	} else if (isdigit(c) || c == '#') {
+		for (j = i; j < len && isdigit(lgetc(lp, j)); j++)
+			;
+		if (c == '#')
+			j = i + 1;
+		if (j + 1 < len && (lgetc(lp, j) == '.' ||
+		    lgetc(lp, j) == ')') && lgetc(lp, j + 1) == ' ') {
+			setattrs(attr, i, j + 1 - i, SYN_KEYWORD);
+			i = j + 2;
+		}
+	}
+	rst_text(lp, i, attr);
+	return (kind);
+}
+#endif
+
 #ifdef MODE_YAML
 static const char *yaml_words[] = {
 	"true", "false", "null", "yes", "no", "on", "off",

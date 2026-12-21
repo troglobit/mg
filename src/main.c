@@ -225,6 +225,7 @@ main(int argc, char **argv)
 		extern void textmode_init(void);
 		extern void yamlmode_init(void);
 		extern void kconfigmode_init(void);
+		extern void rstmode_init(void);
 		extern void awkmode_init(void);
 		extern void orgmode_init(void);
 		extern void hexlmode_init(void);
@@ -307,6 +308,9 @@ main(int argc, char **argv)
 #endif
 #ifdef MODE_AWK
 		awkmode_init();
+#endif
+#ifdef MODE_RST
+		rstmode_init();
 #endif
 #ifdef MODE_ORG
 		orgmode_init();

@@ -172,6 +172,7 @@ files listed, and can be turned on by hand with its `M-x` command:
 | `nroff`    | `nroff-mode`        | `*.1` to `*.9`, `*.man`, `*.mdoc`                                                    |
 | `org`      | `org-mode`          | `*.org`                                                                              |
 | `python`   | `python-mode`       | `*.py`, scripts run by python                                                        |
+| `rst`      | `rst-mode`          | `*.rst`, `*.rest`                                                                    |
 | `sh`       | `shell-script-mode` | `*.sh`, `.bashrc`, `.profile`, scripts run by sh, bash, ...                          |
 | `text`     | `text-mode`         | `*.txt`, `README`, `NEWS`, `TODO`, ...                                               |
 | `yaml`     | `yaml-mode`         | `*.yml`, `*.yaml`, `.clang-format`, `.yamllint`                                      |

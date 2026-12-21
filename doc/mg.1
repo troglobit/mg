@@ -2459,6 +2459,36 @@ Reverse the order of the lines in the region, whole lines as with
 .It Ic revert-buffer
 Revert the current buffer to the latest file on disk.
 Each window showing the buffer keeps its line.
+.It Ic rst-adjust
+Make the adornment of the section title dot is on, the row of = or -
+under it, as long as the title, and the row over it too when it has
+one.
+A line of text without one gets a row of the character the title
+before it has.
+Bound to C-c = in
+.Ic rst-mode .
+.It Ic rst-backward-section
+Go to the previous section title.
+Bound to C-c C-p in
+.Ic rst-mode .
+.It Ic rst-forward-section
+Go to the next section title.
+Bound to C-c C-n in
+.Ic rst-mode .
+.It Ic rst-mode
+Toggle rst mode, for reStructuredText.
+It selects the rst rules for syntax highlighting: section titles by
+the adornment under them, directives, comments, literal blocks and
+the code of a code-block, fields, list markers, and inline markup
+such as *emphasis*, **strong**, ``literal`` and links.
+C-c C-n and C-c C-p move by section title, C-c C-t lists the titles,
+and C-c = adjusts the adornment of a title.
+Files named *.rst get the mode automatically.
+.It Ic rst-toc
+List the section titles of the buffer in *outline*, where RET on one
+goes to it.
+Bound to C-c C-t in
+.Ic rst-mode .
 .It Ic save-buffer
 Save the contents of the current buffer if it has been changed,
 optionally creating a backup copy.
