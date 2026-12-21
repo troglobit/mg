@@ -1913,7 +1913,7 @@ hash(struct video *vp)
 			n = tceeol;
 		vp->v_cost = i + n;		/* Bytes + blanks.	 */
 		for (n = 0; i != 0; --i, --s)
-			n = (n << 5) + n + *s;
+			n = ((unsigned int)n << 5) + n + *s;
 		vp->v_hash = n;			/* Hash code.		 */
 		vp->v_flag &= ~VFHBAD;		/* Flag as all done.	 */
 	}
