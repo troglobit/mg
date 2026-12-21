@@ -181,6 +181,13 @@ keyseqname(char *buf, size_t len, const KCHAR *keys, int n)
 			*cp++ = 'M';
 			*cp++ = '-';
 			i++;
+			/* ESC and then a function key */
+			name = ttykeyname(keys + i, n - i, &used);
+			if (name != NULL) {
+				cp += strlcpy(cp, name, len - (cp - buf) - 1);
+				i += used - 1;
+				continue;
+			}
 		}
 		cp = getkeyname(cp, len - (cp - buf) - 1, keys[i]);
 	}
