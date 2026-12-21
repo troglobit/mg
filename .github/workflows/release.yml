@@ -46,7 +46,8 @@ jobs:
           		          dpkg-dev debhelper devscripts
       - name: Build Debian package ...
         run: |
-          ver=${GITHUB_REF_NAME#v}
+          # v5.0-rc1 is 5.0~rc1 to Debian, which sorts it before 5.0
+          ver=$(echo "${GITHUB_REF_NAME#v}" | sed -E 's/-(alpha|beta|rc)/~\1/')
           deb=$(dpkg-parsechangelog -S Version)
           if [ "$deb" != "$ver" ]; then
               echo "debian/changelog is at $deb, tag says $ver"
@@ -96,7 +97,7 @@ jobs:
       - name: Extract ChangeLog entry ...
         run: |
           # Unwrap paragraphs and list items, GitHub's web view wraps them
-          awk '/^-----*$/{if (x == 1) exit; x=1;next}x' ChangeLog.md \
+          awk '/^-----*$/{if (x == 1) exit; x=1;next}x' doc/ChangeLog.md \
               | head -n -1 \
               | awk '
                   {

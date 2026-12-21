@@ -3,8 +3,8 @@ Change Log
 
 All relevant changes to the project are documented in this file.
 
-[UNRELEASED][]
---------------
+[5.0][] - 2026-12-xx
+--------------------
 
 ### Changes
 
@@ -891,6 +891,7 @@ set as Mg3a.
   - Fix missing initialization of stack variables
 
 [UNRELEASED]: https://github.com/troglobit/mg/compare/v4.8...HEAD
+[v5.0]:       https://github.com/troglobit/mg/compare/v4.8...v5.0
 [v4.8]:       https://github.com/troglobit/mg/compare/v4.7...v4.8
 [v4.7]:       https://github.com/troglobit/mg/compare/v4.6...v4.7
 [v4.6]:       https://github.com/troglobit/mg/compare/v4.5...v4.6

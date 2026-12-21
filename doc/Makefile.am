@@ -1,6 +1,6 @@
 if DOCS
 dist_man1_MANS = mg.1
-dist_doc_DATA  = tutorial.md .mg mg.png utf8.txt
+dist_doc_DATA  = ChangeLog.md tutorial.md .mg mg.png utf8.txt
 endif
 EXTRA_DIST     = AUTHORS
 

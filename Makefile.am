@@ -1,6 +1,6 @@
 # Written by Joachim Wiberg <troglobit@gmail.com> and put in the public domain.
 if DOCS
-dist_doc_DATA  = README.md ChangeLog.md UNLICENSE
+dist_doc_DATA  = README.md UNLICENSE
 endif
 SUBDIRS        = doc src
 
