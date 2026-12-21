@@ -82,6 +82,11 @@ All relevant changes to the project are documented in this file.
 
 - Commands a mode adds to `delete-selection-mode`, like `}` in C mode,
   replace the active region
+- Syntax highlighting colored the first digits of a word that is not
+  a number, like `3rd`, `10ms` and the `8` of `v4.8`.  A version like
+  `5.0-rc1` is colored whole in shell, m4, make, CMake and conf files,
+  and so are the suffixes of C, `10UL` and `1.5f`, exponents, and `0b`
+  and `0o` numbers
 
 
 [v4.8][] - 2026-11-30

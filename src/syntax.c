@@ -259,6 +259,8 @@ struct syntax {
 	const char	 *sy_mode;	/* buffer mode this applies to	*/
 	const char	**sy_keywords;
 	const char	 *sy_wordchr;	/* extra characters inside a word */
+	const char	 *sy_numchr;	/* what a word that begins with a
+					 * digit goes on over, as 5.0-rc1 */
 	const char	 *sy_slcomm[2];	/* single line comment starters;
 					 * one ending in a word character
 					 * must end the word, like dnl	*/
@@ -304,22 +306,22 @@ static const struct syntax syntab[] = {
 #ifdef MODE_SH
 	{ .sy_mode = "shell-script", .sy_keywords = sh_keywords,
 	    .sy_slcomm = { "#" }, .sy_slsep = 1, .sy_dollar = "{#?@*$!-",
-	    .sy_cstart = "#" },
+	    .sy_numchr = "-~", .sy_cstart = "#" },
 #endif
 #ifdef MODE_MAKE
 	{ .sy_mode = "makefile", .sy_keywords = mk_keywords,
 	    .sy_slcomm = { "#" }, .sy_dollar = "({@<^?*+$%|", .sy_atsubst = 1,
-	    .sy_cstart = "#" },
+	    .sy_numchr = "-~", .sy_cstart = "#" },
 #endif
 #ifdef MODE_M4
 	{ .sy_mode = "m4", .sy_keywords = m4_keywords,
 	    .sy_slcomm = { "#", "dnl" }, .sy_slsep = 1, .sy_dollar = "{#?@*$!-",
-	    .sy_atsubst = 1, .sy_cstart = "dnl" },
+	    .sy_atsubst = 1, .sy_numchr = "-~", .sy_cstart = "dnl" },
 #endif
 #ifdef MODE_CMAKE
 	{ .sy_mode = "cmake", .sy_keywords = cmake_keywords,
 	    .sy_slcomm = { "#" }, .sy_mcs = "#[[", .sy_mce = "]]",
-	    .sy_dollar = "{", .sy_cstart = "#" },
+	    .sy_dollar = "{", .sy_numchr = "-~", .sy_cstart = "#" },
 #endif
 #ifdef MODE_GO
 	{ .sy_mode = "go", .sy_keywords = go_keywords, .sy_slcomm = { "//" },
@@ -333,7 +335,7 @@ static const struct syntax syntab[] = {
 #ifdef MODE_CONF
 	{ .sy_mode = "conf", .sy_keywords = conf_keywords, .sy_wordchr = "-",
 	    .sy_slcomm = { "#" }, .sy_slsep = 1, .sy_dollar = "{",
-	    .sy_lead = conf_lead, .sy_cstart = "#" },
+	    .sy_lead = conf_lead, .sy_numchr = "-~", .sy_cstart = "#" },
 #endif
 #ifdef MODE_DIFF
 	{ .sy_mode = "diff", .sy_parse = diff_parse,
@@ -483,6 +485,79 @@ issep(const struct syntax *sy, int c)
 		return (0);
 	return (c == '\0' || isspace(c) ||
 	    strchr(",.()+-/*=~%<>[];{}!&^|?:", c) != NULL);
+}
+
+/*
+ * True when the character at i goes on a word that began with a
+ * digit: a word character, or before a letter or digit a dot or one
+ * of sy_numchr, the - and ~ of a version where words may have them.
+ */
+static int
+numword(const struct syntax *sy, const struct line *lp, int i)
+{
+	int	 c = lgetc(lp, i);
+
+	if (iswordc(sy, c))
+		return (1);
+	if (c == '.' || (c != '\0' && sy->sy_numchr != NULL &&
+	    strchr(sy->sy_numchr, c) != NULL))
+		return (i + 1 < llength(lp) && isalnum(lgetc(lp, i + 1)));
+	return (0);
+}
+
+/*
+ * The offset after the number that starts at i, or i when the digits
+ * there open something else: 3rd, 10ms, the 8 of v4.8.  A number is
+ * decimal with dots, _ between digits and an exponent, or 0x, 0b or
+ * 0o and its digits, and may end in the U, L and F of C.  Where
+ * sy_numchr says a word may have a - in it, a number with a dot
+ * takes what such a character adds: the version 5.0-rc1 is one.
+ * Without a dot the number ends there, as the 10 of 10-x.
+ */
+static int
+numend(const struct syntax *sy, const struct line *lp, int i)
+{
+	const char	*digits = "0123456789";
+	int	 c, dec = 1, dots = 0, j = i, len = llength(lp);
+
+	/* after the dot or the dash of a word, the word goes on */
+	if (i >= 2 && isalnum(lgetc(lp, i - 2)) && numword(sy, lp, i - 1))
+		return (i);
+	c = j + 1 < len ? tolower(lgetc(lp, j + 1)) : 0;
+	if (lgetc(lp, j) == '0' && (c == 'x' || c == 'b' || c == 'o')) {
+		digits = c == 'x' ? "0123456789abcdefABCDEF" :
+		    c == 'b' ? "01" : "01234567";
+		dec = 0;
+		j += 2;
+	}
+	for (; j < len; j++) {
+		c = lgetc(lp, j);
+		if (strchr(digits, c) != NULL)
+			continue;
+		/* a dot or a _ with a digit after it */
+		if ((c != '.' && c != '_') || j + 1 >= len ||
+		    strchr(digits, lgetc(lp, j + 1)) == NULL)
+			break;
+		dots += c == '.';
+	}
+	if (dec && j < len && tolower(lgetc(lp, j)) == 'e') {
+		c = j + 1 < len ? lgetc(lp, j + 1) : 0;
+		if (isdigit(c) || ((c == '+' || c == '-') && j + 2 < len &&
+		    isdigit(lgetc(lp, j + 2))))
+			for (j += 2; j < len && isdigit(lgetc(lp, j)); j++)
+				;
+	}
+	while (j < len && strchr("uUlLfF", lgetc(lp, j)) != NULL)
+		j++;
+	if (j == len || !numword(sy, lp, j))
+		return (j);
+	if (sy->sy_numchr == NULL ||
+	    strchr(sy->sy_numchr, lgetc(lp, j)) == NULL)
+		return (i);
+	/* 5.0-rc1 is a version, 10-x a number and what is taken off it */
+	while (dots && j < len && numword(sy, lp, j))
+		j++;
+	return (j);
 }
 
 static void
@@ -725,14 +800,11 @@ syn_parse(const struct syntax *sy, const struct line *lp, int incom,
 			continue;
 		}
 		if (isdigit(c) && prev_sep) {
-			setattr(attr, i, SYN_NUMBER);
-			for (i++; i < len; i++) {
-				c = lgetc(lp, i);
-				if (!isxdigit(c) && c != '.' && c != 'x' &&
-				    c != 'X')
-					break;
-				setattr(attr, i, SYN_NUMBER);
-			}
+			end = numend(sy, lp, i);
+			setattrs(attr, i, end - i, SYN_NUMBER);
+			/* past the rest of a word that only began like one */
+			for (i = end; i < len && numword(sy, lp, i); i++)
+				;
 			prev_sep = 0;
 			continue;
 		}
@@ -2140,7 +2212,16 @@ yaml_value(const struct line *lp, int i, int indent, char *attr)
 				if (!isdigit(c) && c != '.' && c != ':')
 					break;
 			}
-			setattrs(attr, i, end - i, SYN_NUMBER);
+			/*
+			 * Not 10ms, 3rd or a version as 5.0-rc1.  A #
+			 * ends a number but is part of such a word.
+			 */
+			if (end == len || strchr(" \t,]}#", c) != NULL)
+				setattrs(attr, i, end - i, SYN_NUMBER);
+			else
+				while (end < len && strchr(" \t,]}",
+				    lgetc(lp, end)) == NULL)
+					end++;
 			i = end - 1;
 			c = ' ';
 			continue;
