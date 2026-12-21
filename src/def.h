@@ -1208,6 +1208,7 @@ void		 content_execute(int);
 
 /* cmode.c X */
 int		 cmode(int, int);
+int		 cxxmode(int, int);
 int		 cc_brace(int, int);
 int		 cc_char(int, int);
 int		 cc_tab(int, int);

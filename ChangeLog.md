@@ -14,6 +14,9 @@ All relevant changes to the project are documented in this file.
   lists the headings, and `C-c C-x` ticks a task
 - `markdown-mode`: `C-c C-f` folds the section under its heading, and
   `C-c C-a` folds them all
+- New `c++-mode` for `*.cc`, `*.cpp`, `*.hpp` and friends: `c-mode`
+  with the keywords of C++, where `class`, `new` and `this` stay plain
+  names in C.  A `::` no longer indents its line as a label
 - New menu bar, opened with `F10` or ``M-` ``: the arrow keys or the
   underlined letters pick a menu and an item, `C-g` or `ESC ESC` close
   it.  `menu-bar-mode` keeps it on the top row, for the mouse.  The

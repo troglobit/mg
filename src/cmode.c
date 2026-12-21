@@ -89,6 +89,7 @@ void
 cmode_init(void)
 {
 	funmap_add(cmode, "c-mode", 0);
+	funmap_add(cxxmode, "c++-mode", 0);
 	funmap_add(cc_char, "c-handle-special-char", 0);
 	funmap_add(cc_brace, "c-handle-special-brace", 0);
 	funmap_add(cc_tab, "c-tab-or-indent", 0);
@@ -98,15 +99,20 @@ cmode_init(void)
 	delsel_add(cc_brace, FALSE);
 	delsel_add(cc_lfindent, FALSE);
 	maps_add((KEYMAP *)&cmodemap, "c");
+	/* the same keys, and its own words to highlight */
+	maps_add((KEYMAP *)&cmodemap, "c++");
 #ifdef ENABLE_AUTOEXEC
 	(void)add_autoexec("*.c", "c-mode");
 	(void)add_autoexec("*.h", "c-mode");
-	(void)add_autoexec("*.cc", "c-mode");
-	(void)add_autoexec("*.cpp", "c-mode");
-	(void)add_autoexec("*.cxx", "c-mode");
-	(void)add_autoexec("*.hh", "c-mode");
-	(void)add_autoexec("*.hpp", "c-mode");
-	(void)add_autoexec("*.C", "c-mode");
+	(void)add_autoexec("*.cc", "c++-mode");
+	(void)add_autoexec("*.cpp", "c++-mode");
+	(void)add_autoexec("*.cxx", "c++-mode");
+	(void)add_autoexec("*.hh", "c++-mode");
+	(void)add_autoexec("*.hpp", "c++-mode");
+	(void)add_autoexec("*.hxx", "c++-mode");
+	(void)add_autoexec("*.ipp", "c++-mode");
+	(void)add_autoexec("*.tpp", "c++-mode");
+	(void)add_autoexec("*.C", "c++-mode");
 #endif
 }
 
@@ -117,6 +123,15 @@ int
 cmode(int f, int n)
 {
 	return(changemode(f, n, "c"));
+}
+
+/*
+ * Enable/toggle c++-mode, which is c-mode with the words of C++
+ */
+int
+cxxmode(int f, int n)
+{
+	return (changemode(f, n, "c++"));
 }
 
 /*
@@ -314,8 +329,11 @@ getindent(const struct line *lp, int *curi)
 		} else if (c == '?') {
 			questionp = TRUE;
 		} else if (c == ':') {
+			/* the :: of C++ names a scope, not a label */
+			if (co + 1 < llength(lp) && lgetc(lp, co + 1) == ':')
+				co++;
 			/* ignore (foo ? bar : baz) construct */
-			if (!questionp)
+			else if (!questionp)
 				colonp = TRUE;
 		} else if (c == '/') {
 			/* first nonwhitespace? -> indent */

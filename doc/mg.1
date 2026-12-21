@@ -1020,6 +1020,13 @@ The terminal runs this command; it is not meant for a key.
 .It Ic bsmap-mode
 Toggle bsmap mode, where DEL and C-h are swapped.  This may be needed on
 some systems if the backspace key doesn't work correctly.
+.It Ic c++-mode
+Toggle
+.Ic c-mode
+for C++: the same keys and indentation, with the keywords of C++
+highlighted.
+Files named *.cc, *.cpp, *.cxx, *.hh, *.hpp, *.hxx and *.C get the
+mode automatically.
 .It Ic c-mode
 Toggle a KNF-compliant mode for editing C program files.
 TAB indents the current line, or every line in the region when the
@@ -1029,8 +1036,9 @@ C-c C-b runs
 as in
 .Ic go-mode ,
 and so does C-c P.
-Files named *.c and *.h get the mode automatically, as do C++
-sources and headers.
+Files named *.c and *.h get the mode automatically.
+C++ sources and headers get
+.Ic c++-mode .
 .It Ic call-last-kbd-macro
 Invoke the keyboard macro.
 .It Ic capitalize-word

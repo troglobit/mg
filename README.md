@@ -170,7 +170,8 @@ files listed, and can be turned on by hand with its `M-x` command:
 | `yaml`     | `yaml-mode`         | `*.yml`, `*.yaml`, `.clang-format`, `.yamllint`                                      |
 | `yang`     | `yang-mode`         | `*.yang`                                                                             |
 
-C is not in the list, since C mode has its own switch, `--disable-cmode`.
+C is not in the list, since C mode has its own switch, `--disable-cmode`,
+which also covers `c++-mode` for `*.cc`, `*.cpp`, `*.hpp`, ...
 For example, a build with only the modes for a small system's shell
 scripts and configuration files:
 

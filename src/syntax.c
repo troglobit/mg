@@ -24,16 +24,35 @@
  * trailing '*' makes it a prefix, matching every word it begins.
  */
 #ifdef ENABLE_CMODE
+#define C_KEYWORDS \
+	"auto", "break", "case", "continue", "default", "do", "else",	\
+	"enum", "extern", "for", "goto", "if", "inline", "register",	\
+	"restrict", "return", "sizeof", "static", "struct", "switch",	\
+	"typedef", "union", "volatile", "while",			\
+	"NULL", "TRUE", "FALSE",					\
+	"bool|", "char|", "const|", "double|", "float|", "int|", "long|", \
+	"short|", "signed|", "size_t|", "ssize_t|", "unsigned|", "void|", \
+	"int8_t|", "int16_t|", "int32_t|", "int64_t|",			\
+	"uint8_t|", "uint16_t|", "uint32_t|", "uint64_t|"
+
 static const char *c_keywords[] = {
-	"auto", "break", "case", "continue", "default", "do", "else",
-	"enum", "extern", "for", "goto", "if", "inline", "register",
-	"restrict", "return", "sizeof", "static", "struct", "switch",
-	"typedef", "union", "volatile", "while",
-	"NULL", "TRUE", "FALSE",
-	"bool|", "char|", "const|", "double|", "float|", "int|", "long|",
-	"short|", "signed|", "size_t|", "ssize_t|", "unsigned|", "void|",
-	"int8_t|", "int16_t|", "int32_t|", "int64_t|",
-	"uint8_t|", "uint16_t|", "uint32_t|", "uint64_t|",
+	C_KEYWORDS,
+	NULL
+};
+
+/* C++ has its own list: class, new and this are fair names in C */
+static const char *cxx_keywords[] = {
+	C_KEYWORDS,
+	"alignas", "alignof", "and", "bitand", "bitor", "catch", "class",
+	"co_await", "co_return", "co_yield", "compl", "concept",
+	"const_cast", "consteval", "constexpr", "constinit", "decltype",
+	"delete", "dynamic_cast", "explicit", "export", "final", "friend",
+	"mutable", "namespace", "new", "noexcept", "not", "operator", "or",
+	"override", "private", "protected", "public", "reinterpret_cast",
+	"requires", "static_assert", "static_cast", "template", "this",
+	"throw", "try", "typeid", "typename", "using", "virtual", "xor",
+	"false", "nullptr", "true",
+	"char8_t|", "char16_t|", "char32_t|", "wchar_t|",
 	NULL
 };
 #endif
@@ -230,6 +249,9 @@ static const struct syntax syntab[] = {
 	{ .sy_mode = "c", .sy_keywords = c_keywords, .sy_slcomm = { "//" },
 	    .sy_mcs = "/*", .sy_mce = "*/", .sy_preproc = 1,
 	    .sy_cstart = "/*", .sy_cend = "*/" },
+	{ .sy_mode = "c++", .sy_keywords = cxx_keywords, .sy_slcomm = { "//" },
+	    .sy_mcs = "/*", .sy_mce = "*/", .sy_preproc = 1,
+	    .sy_cstart = "//" },
 #endif
 #ifdef MODE_SH
 	{ .sy_mode = "shell-script", .sy_keywords = sh_keywords,
