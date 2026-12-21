@@ -158,6 +158,8 @@ files listed, and can be turned on by hand with its `M-x` command:
 | `conf`     | `conf-mode`         | `*.conf`, `*.ini`, `*.toml`, systemd units, `fstab`, `ssh_config`, `.gitconfig`, ... |
 | `diff`     | `diff-mode`         | `*.diff`, `*.patch`, `*.rej`                                                         |
 | `git`      | `git-commit-mode`   | `COMMIT_EDITMSG`, `MERGE_MSG`, `TAG_EDITMSG`, `git-rebase-todo`, ...                 |
+|            | `gitignore-mode`    | `.gitignore`, `.dockerignore`, `.git/info/exclude`                                   |
+|            | `gitattributes-mode`| `.gitattributes`                                                                     |
 | `go`       | `go-mode`           | `*.go`                                                                               |
 | `json`     | `json-mode`         | `*.json`, `*.jsonc`                                                                  |
 | `kconfig`  | `kconfig-mode`      | `Kconfig`, `Kconfig.*`, `Config.in`, `Config.in.*`                                   |

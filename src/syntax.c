@@ -176,6 +176,8 @@ static int	 conf_lead(const struct line *, char *);
 #endif
 #ifdef MODE_GIT
 static int	 commit_parse(const struct line *, int, char *);
+static int	 gitignore_parse(const struct line *, int, char *);
+static int	 gitattr_parse(const struct line *, int, char *);
 #endif
 #if defined(MODE_DIFF) || defined(MODE_GIT)
 static int	 diff_parse(const struct line *, int, char *);
@@ -238,6 +240,7 @@ struct syntax {
 	int		  sy_atsubst;	/* @VAR@ configure substitutions */
 	const char	 *sy_mstr[2];	/* multiline string delimiters	*/
 	int		  sy_rawstr;	/* no escapes in those strings	*/
+	int		  sy_stateless;	/* sy_parse always returns 0	*/
 	/* the start of a line; may not open cross-line state */
 	int		(*sy_lead)(const struct line *, char *);
 	/* the keyword machinery does not fit all languages */
@@ -297,6 +300,10 @@ static const struct syntax syntab[] = {
 #ifdef MODE_GIT
 	{ .sy_mode = "git-commit", .sy_parse = commit_parse, .sy_cstart = "#",
 	    .sy_verbatim = COMMIT_DIFF },
+	{ .sy_mode = "gitignore", .sy_parse = gitignore_parse,
+	    .sy_cstart = "#", .sy_stateless = 1 },
+	{ .sy_mode = "gitattributes", .sy_parse = gitattr_parse,
+	    .sy_cstart = "#", .sy_stateless = 1 },
 #endif
 #ifdef MODE_KCONFIG
 	{ .sy_mode = "kconfig", .sy_parse = kconfig_parse, .sy_cstart = "#" },
@@ -1266,6 +1273,100 @@ md_parse(const struct line *lp, int state, char *attr)
 #endif
 
 
+#ifdef MODE_GIT
+/*
+ * Color the wildcards of the path pattern from i to the first blank,
+ * or to the end of the line when blanks are part of it, and return
+ * where it ends.
+ */
+static int
+git_pattern(const struct line *lp, int i, int blanks, char *attr)
+{
+	int	 c, j, len = llength(lp);
+
+	for (; i < len; i++) {
+		c = lgetc(lp, i);
+		if (isspace(c) && !blanks)
+			break;
+		if (c == '\\')
+			i++;
+		else if (c == '*' || c == '?')
+			setattr(attr, i, SYN_TYPE);
+		else if (c == '[') {
+			for (j = i + 1; j < len && lgetc(lp, j) != ']'; j++)
+				;
+			if (j < len) {
+				setattrs(attr, i, j + 1 - i, SYN_TYPE);
+				i = j;
+			}
+		}
+	}
+	return (i < len ? i : len);
+}
+
+/*
+ * A .gitignore: a comment from a # that starts the line, the ! that
+ * takes a pattern back, and the wildcards.
+ */
+static int
+gitignore_parse(const struct line *lp, int state, char *attr)
+{
+	int	 i = 0, len = llength(lp);
+
+	if (len == 0)
+		return (0);
+	if (lgetc(lp, 0) == '#') {
+		setattrs(attr, 0, len, SYN_COMMENT);
+		return (0);
+	}
+	if (lgetc(lp, 0) == '!')
+		setattr(attr, i++, SYN_KEYWORD);
+	(void)git_pattern(lp, i, TRUE, attr);
+	return (0);
+}
+
+/*
+ * A .gitattributes: a pattern, then the attributes it sets, unsets
+ * with a -, or gives a value.
+ */
+static int
+gitattr_parse(const struct line *lp, int state, char *attr)
+{
+	int	 c, i, j, len = llength(lp);
+
+	(void)lineindent(lp, &i);
+	if (i >= len)
+		return (0);
+	if (lgetc(lp, i) == '#') {
+		setattrs(attr, i, len - i, SYN_COMMENT);
+		return (0);
+	}
+	/* [attr]name defines a macro attribute */
+	if (matchat(lp, i, "[attr]")) {
+		setattrs(attr, i, 6, SYN_PREPROC);
+		for (i += 6; i < len && !isspace(lgetc(lp, i)); i++)
+			;
+	} else
+		i = git_pattern(lp, i, FALSE, attr);
+	while (i < len) {
+		if (isspace(c = lgetc(lp, i))) {
+			i++;
+			continue;
+		}
+		for (j = i; j < len && !isspace(c = lgetc(lp, j)) &&
+		    c != '='; j++)
+			;
+		setattrs(attr, i, j - i, SYN_KEYWORD);
+		for (i = j; j < len && !isspace(lgetc(lp, j)); j++)
+			;
+		if (j > i + 1)
+			setattrs(attr, i + 1, j - i - 1, SYN_STRING);
+		i = j;
+	}
+	return (0);
+}
+#endif
+
 #ifdef MODE_KCONFIG
 /* What opens an entry or a block, a trailing | for those that name one */
 static const char *kconfig_entries[] = {
@@ -1920,8 +2021,8 @@ syn_state(const struct syntax *sy, struct buffer *bp, struct line *stop)
 	struct line	*lp;
 	int	 incom = 0;
 
-	if (sy->sy_mcs == NULL && sy->sy_mstr[0] == NULL &&
-	    sy->sy_parse == NULL)
+	if (sy->sy_stateless || (sy->sy_mcs == NULL &&
+	    sy->sy_mstr[0] == NULL && sy->sy_parse == NULL))
 		return (0);
 	for (lp = bfirstlp(bp); lp != stop && lp != bp->b_headp;
 	     lp = lforw(lp))

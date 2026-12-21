@@ -426,6 +426,31 @@ gitmode(int f, int n)
 	return (TRUE);
 }
 
+/* The files that say what git leaves alone, and how it treats the rest */
+static int
+gitignoremode(int f, int n)
+{
+	return (changemode(f, n, "gitignore"));
+}
+
+static int
+gitattrmode(int f, int n)
+{
+	return (changemode(f, n, "gitattributes"));
+}
+
+static struct KEYMAPE (1) gitfilemap = {
+	0,
+	1,		/* 1 to avoid 0 sized array */
+	rescan,
+	{
+		/* unused dummy entry, see keymap.c */
+		{
+			(KCHAR)0, (KCHAR)0, NULL, NULL
+		}
+	}
+};
+
 void
 gitmode_init(void)
 {
@@ -437,12 +462,22 @@ gitmode_init(void)
 	funmap_add(git_showdiff, "git-commit-show-diff", 0);
 	funmap_add(git_signoff, "git-commit-signoff", 0);
 	funmap_add(git_test, "git-commit-test", 0);
+	funmap_add(gitignoremode, "gitignore-mode", 0);
+	funmap_add(gitattrmode, "gitattributes-mode", 0);
 	maps_add((KEYMAP *)&gitmodemap, "git-commit");
+	maps_add((KEYMAP *)&gitfilemap, "gitignore");
+	maps_add((KEYMAP *)&gitfilemap, "gitattributes");
 #ifdef ENABLE_AUTOEXEC
 	(void)add_autoexec("COMMIT_EDITMSG", "git-commit-mode");
 	(void)add_autoexec("MERGE_MSG", "git-commit-mode");
 	(void)add_autoexec("NOTES_EDITMSG", "git-commit-mode");
 	(void)add_autoexec("TAG_EDITMSG", "git-commit-mode");
 	(void)add_autoexec("git-rebase-todo", "git-commit-mode");
+	(void)add_autoexec(".gitignore", "gitignore-mode");
+	(void)add_autoexec("*/.git/info/exclude", "gitignore-mode");
+	/* others borrowed the format */
+	(void)add_autoexec(".dockerignore", "gitignore-mode");
+	(void)add_autoexec(".gitattributes", "gitattributes-mode");
+	(void)add_autoexec("*/.git/info/attributes", "gitattributes-mode");
 #endif
 }

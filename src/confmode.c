@@ -64,6 +64,8 @@ confmode_init(void)
 	(void)add_autoexec("*.timer", "conf-mode");
 	(void)add_autoexec(".editorconfig", "conf-mode");
 	(void)add_autoexec(".gitconfig", "conf-mode");
+	(void)add_autoexec(".gitmodules", "conf-mode");
+	(void)add_autoexec("*/.git/config", "conf-mode");
 	(void)add_autoexec("fstab", "conf-mode");
 	(void)add_autoexec("ssh_config", "conf-mode");
 	(void)add_autoexec("sshd_config", "conf-mode");

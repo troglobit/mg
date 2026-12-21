@@ -1089,7 +1089,7 @@ Enabling it also sets the tab width to eight, which is what
 is written for.
 Files named *.conf, *.cf, *.cfg, *.ini and *.toml get the mode
 automatically, as do systemd units, .desktop entries, fstab,
-ssh_config, sshd_config, ~/.ssh/config, ~/.gitconfig, ~/.editorconfig,
+ssh_config, sshd_config, ~/.ssh/config, ~/.gitconfig, .gitmodules, ~/.editorconfig,
 ~/.Xresources, ~/.Xdefaults, and the \&.config and *defconfig files
 written by kconfig.
 Other files that read like one get it too, see
@@ -1570,6 +1570,22 @@ top of it included; a new commit given the very message of HEAD is
 taken for an amend as well.
 Files named COMMIT_EDITMSG, MERGE_MSG, NOTES_EDITMSG, TAG_EDITMSG and
 git-rebase-todo get the mode automatically.
+.It Ic gitattributes-mode
+Toggle gitattributes mode, which selects the rules for syntax
+highlighting of a .gitattributes file: the wildcards of the pattern,
+the attributes after it and their values, and
+.Ql #
+comments.
+Files named .gitattributes get the mode automatically.
+.It Ic gitignore-mode
+Toggle gitignore mode, which selects the rules for syntax
+highlighting of a .gitignore file: the wildcards of a pattern, the
+.Ql !\&
+that takes one back, and
+.Ql #
+comments.
+Files named .gitignore and .dockerignore get the mode automatically,
+as does the info/exclude of a repository.
 .It Ic global-set-key
 Bind a key in the global (fundamental) key map.
 .It Ic global-unset-key
