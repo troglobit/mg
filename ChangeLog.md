@@ -23,6 +23,9 @@ All relevant changes to the project are documented in this file.
   highlighting, for `.gitignore`, `.dockerignore` and `.gitattributes`.
   `.gitmodules` and the `config` of a repository get `conf-mode`
 - New `dts-mode` with syntax highlighting, for device tree sources
+- New `hexl-mode` shows the bytes of the buffer as a hex dump and
+  lets them be patched, by hex digit or by character.  Saving writes
+  the bytes back.  `hexl-find-file` opens a file that way
 - New menu bar, opened with `F10` or ``M-` ``: the arrow keys or the
   underlined letters pick a menu and an item, `C-g` or `ESC ESC` close
   it.  `menu-bar-mode` keeps it on the top row, for the mouse.  The

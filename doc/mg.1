@@ -1703,6 +1703,42 @@ and // to the root, and C-d with nothing typed opens the directory in
 dired.
 .It Ic help-help
 Prompts for one of (a)propos, (b)indings, des(c)ribe key briefly.
+.It Ic hexl-find-file
+Visit a file and turn on
+.Ic hexl-mode
+for it.
+.It Ic hexl-goto-hex-address
+Go to the byte at an address, which is asked for in hex.
+Bound to M-j in
+.Ic hexl-mode .
+.It Ic hexl-mode
+Toggle hexl mode, to look at and patch the bytes of a file.
+The text of the buffer is swapped for a dump of it, with sixteen
+bytes on a line: the address, the bytes in hex, and the same bytes as
+text, where a dot stands for one that does not print.
+A key typed on a hex digit replaces that digit, and one typed in the
+text column replaces the byte with that character.
+TAB goes between the hex digits of a byte and its character, and M-j
+to an address.
+Nothing else changes the buffer, and bytes are not inserted or
+deleted, so the file keeps its size.
+.Ic undo
+works as usual.
+Saving writes the bytes the dump shows.
+C-c C-c, or the command again, leaves the mode and brings the text
+back.
+.It Ic hexl-mode-exit
+Leave
+.Ic hexl-mode ,
+back to the text of the buffer.
+.It Ic hexl-self-insert
+Replace the hex digit or the character at dot with the key typed.
+What the printing keys do in
+.Ic hexl-mode .
+.It Ic hexl-toggle-column
+Go between the hex digits of the byte at dot and its character.
+Bound to TAB in
+.Ic hexl-mode .
 .It Ic indent-rigidly
 Indent the lines of the region together, with the keys that follow:
 the left and right arrows move them a column, and Shift with those

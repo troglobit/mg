@@ -481,8 +481,8 @@ undo_dump(int f, int n)
  * two undo actions, we make it point back at the topmost record. This is
  * how we handle redoing.
  */
-int
-undo(int f, int n)
+static int
+undo_do(int f, int n)
 {
 	struct undo_rec	*ptr, *nptr;
 	int		 done, rval;
@@ -601,4 +601,17 @@ undo(int f, int n)
 	curbp->b_undoptr = ptr;
 
 	return (rval);
+}
+
+int
+undo(int f, int n)
+{
+	int	 ro, s;
+
+	/* a hex dump is read-only to all but its own commands, and this */
+	ro = curbp->b_put != NULL ? curbp->b_flag & BFREADONLY : 0;
+	curbp->b_flag &= ~ro;
+	s = undo_do(f, n);
+	curbp->b_flag |= ro;
+	return (s);
 }

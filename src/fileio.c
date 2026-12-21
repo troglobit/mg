@@ -254,6 +254,8 @@ ffputbuf(FILE *ffp, struct buffer *bp, int eobnl)
 {
 	struct line	*lp, *lpend;
 
+	if (bp->b_put != NULL)
+		return (bp->b_put(ffp, bp));
 	lpend = bp->b_headp;
 
 	for (lp = lforw(lpend); lp != lpend; lp = lforw(lp)) {

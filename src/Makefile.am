@@ -103,6 +103,9 @@ endif
 if MODE_GO
 mg_SOURCES     += gomode.c
 endif
+if MODE_HEXL
+mg_SOURCES     += hexlmode.c
+endif
 if MODE_JSON
 mg_SOURCES     += jsonmode.c
 endif

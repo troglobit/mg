@@ -209,6 +209,15 @@ static const struct menu menus[] = {
 		{ "&Count Text Lines", "nroff-count-text-lines",
 		    "Count the lines of text in the region" },
 	} },
+	{ "He&xl", "hexl", {
+		{ "&Go to Address...", "hexl-goto-hex-address",
+		    "Go to the byte at an address, given in hex" },
+		{ "&Hex or Text", "hexl-toggle-column",
+		    "Go between the hex digits of a byte and its character" },
+		LINE,
+		{ "&Leave Hexl Mode", "hexl-mode-exit",
+		    "Back to the text of the buffer" },
+	} },
 	{ "&Git", "git-commit", {
 		{ "&Commit", "git-commit-finish",
 		    "Save the message and commit" },

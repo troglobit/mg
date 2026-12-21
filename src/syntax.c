@@ -191,6 +191,9 @@ static int	 diff_parse(const struct line *, int, char *);
 #define DIFF_STAT	8	/* the diffstat below the --- of a format-patch */
 #define COMMIT_DIFF	(DIFF_STAT << 1)	/* below the message, on the diff rules */
 #endif
+#ifdef MODE_HEXL
+static int	 hexl_parse(const struct line *, int, char *);
+#endif
 #ifdef MODE_KCONFIG
 static int	 kconfig_parse(const struct line *, int, char *);
 #endif
@@ -311,6 +314,9 @@ static const struct syntax syntab[] = {
 	    .sy_cstart = "#", .sy_stateless = 1 },
 	{ .sy_mode = "gitattributes", .sy_parse = gitattr_parse,
 	    .sy_cstart = "#", .sy_stateless = 1 },
+#endif
+#ifdef MODE_HEXL
+	{ .sy_mode = "hexl", .sy_parse = hexl_parse, .sy_stateless = 1 },
 #endif
 #ifdef MODE_KCONFIG
 	{ .sy_mode = "kconfig", .sy_parse = kconfig_parse, .sy_cstart = "#" },
@@ -1494,6 +1500,24 @@ gitattr_parse(const struct line *lp, int state, char *attr)
 			setattrs(attr, i + 1, j - i - 1, SYN_STRING);
 		i = j;
 	}
+	return (0);
+}
+#endif
+
+#ifdef MODE_HEXL
+/*
+ * A line of hexl-mode: the address, the bytes in hex, and then
+ * the same bytes as text.
+ */
+static int
+hexl_parse(const struct line *lp, int state, char *attr)
+{
+	int	 len = llength(lp);
+
+	setattrs(attr, 0, len < HEXL_HEX - 1 ? len : HEXL_HEX - 1,
+	    SYN_COMMENT);
+	if (len > HEXL_TEXT)
+		setattrs(attr, HEXL_TEXT, len - HEXL_TEXT, SYN_STRING);
 	return (0);
 }
 #endif

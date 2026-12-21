@@ -229,6 +229,9 @@ readin(char *fname)
 	/* might be old */
 	if (bclear(curbp) != TRUE)
 		return (TRUE);
+#ifdef MODE_HEXL
+	hexl_forget(curbp);
+#endif
 	/* Clear readonly. May be set by autoexec path */
 	curbp->b_flag &= ~BFREADONLY;
 	if ((status = insertfile(fname, fname, TRUE)) != TRUE) {
@@ -769,7 +772,8 @@ writeout(FILE ** ffp, struct buffer *bp, char *fn)
         }
 	lpend = bp->b_headp;
 	eobnl = 0;
-	if (llength(lback(lpend)) != 0) {
+	/* its own writer knows how the file ends */
+	if (bp->b_put == NULL && llength(lback(lpend)) != 0) {
 		if (reqnl == 2)
 			eobnl = eyorn("No newline at end of file, add one");
 		else

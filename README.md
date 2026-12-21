@@ -162,6 +162,7 @@ files listed, and can be turned on by hand with its `M-x` command:
 |            | `gitignore-mode`    | `.gitignore`, `.dockerignore`, `.git/info/exclude`                                   |
 |            | `gitattributes-mode`| `.gitattributes`                                                                     |
 | `go`       | `go-mode`           | `*.go`                                                                               |
+| `hexl`     | `hexl-mode`         | none, `M-x hexl-mode` or `M-x hexl-find-file` shows the bytes of any file            |
 | `json`     | `json-mode`         | `*.json`, `*.jsonc`                                                                  |
 | `kconfig`  | `kconfig-mode`      | `Kconfig`, `Kconfig.*`, `Config.in`, `Config.in.*`                                   |
 | `m4`       | `m4-mode`           | `configure.ac`, `configure.in`, `*.m4`                                               |

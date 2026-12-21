@@ -805,6 +805,7 @@ bclear(struct buffer *bp)
 	    (s = eyesno("Buffer modified; kill anyway")) != TRUE)
 		return (s);
 	bp->b_flag &= ~BFCHG;	/* Not changed		 */
+	bp->b_put = NULL;
 	while ((lp = lforw(bp->b_headp)) != bp->b_headp)
 		lfree(lp);
 	bp->b_dotp = bp->b_headp;	/* Fix dot */

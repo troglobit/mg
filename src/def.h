@@ -418,6 +418,8 @@ struct buffer {
 	char		 b_cwd[NFILEN]; /* working directory		 */
 	char		*b_nlseq;	/* Newline sequence of chars	 */
 	char		*b_nlchr;	/* 1st newline character	 */
+	/* writes the buffer in place of ffputbuf(), or NULL */
+	int		(*b_put)(FILE *, struct buffer *);
 	int		 b_tabw;	/* Width of a tab character	 */
 	int		 b_fillcol;	/* Column auto-fill wraps at	 */
 	struct fileinfo	 b_fi;		/* File attributes		 */
@@ -833,6 +835,13 @@ void		 mouse_init(void);
 void		 mouse_tty(int);
 void		 mouse_skip(void);
 int		 mouseevent(int, int);
+
+
+/* hexlmode.c */
+#define HEXL_BYTES	16	/* bytes on a line */
+#define HEXL_HEX	10	/* column of the first hex digit */
+#define HEXL_TEXT	51	/* column of the first character */
+void		 hexl_forget(struct buffer *);
 
 /* menu.c */
 void		 menu_init(void);
