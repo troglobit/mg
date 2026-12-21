@@ -186,6 +186,9 @@ static int	 diff_parse(const struct line *, int, char *);
 #define DIFF_STAT	8	/* the diffstat below the --- of a format-patch */
 #define COMMIT_DIFF	(DIFF_STAT << 1)	/* below the message, on the diff rules */
 #endif
+#ifdef MODE_KCONFIG
+static int	 kconfig_parse(const struct line *, int, char *);
+#endif
 #ifdef MODE_MARKDOWN
 static int	 md_parse(const struct line *, int, char *);
 #endif
@@ -294,6 +297,9 @@ static const struct syntax syntab[] = {
 #ifdef MODE_GIT
 	{ .sy_mode = "git-commit", .sy_parse = commit_parse, .sy_cstart = "#",
 	    .sy_verbatim = COMMIT_DIFF },
+#endif
+#ifdef MODE_KCONFIG
+	{ .sy_mode = "kconfig", .sy_parse = kconfig_parse, .sy_cstart = "#" },
 #endif
 #ifdef MODE_MARKDOWN
 	{ .sy_mode = "markdown", .sy_parse = md_parse,
@@ -707,6 +713,24 @@ conf_lead(const struct line *lp, char *attr)
 		;
 	setattrs(attr, i, j - i, SYN_KEYWORD);
 	return (j);
+}
+#endif
+
+#if defined(MODE_DTS) || defined(MODE_KCONFIG)
+/*
+ * The index after the string that the quote q opens at i, a
+ * backslash taking the character after it, or the line length when
+ * the string is not closed.
+ */
+static int
+strend(const struct line *lp, int i, int q)
+{
+	int	 len = llength(lp);
+
+	for (i++; i < len && lgetc(lp, i) != q; i++)
+		if (lgetc(lp, i) == '\\')
+			i++;
+	return (i < len ? i + 1 : len);
 }
 #endif
 
@@ -1241,6 +1265,118 @@ md_parse(const struct line *lp, int state, char *attr)
 }
 #endif
 
+
+#ifdef MODE_KCONFIG
+/* What opens an entry or a block, a trailing | for those that name one */
+static const char *kconfig_entries[] = {
+	"choice", "comment", "config|", "endchoice", "endif", "endmenu",
+	"if", "mainmenu", "menu", "menuconfig|", "orsource", "osource",
+	"rsource", "source",
+	NULL
+};
+
+/* The attributes of an entry, a trailing | for the types */
+static const char *kconfig_attrs[] = {
+	"bool|", "def_bool|", "def_tristate|", "default", "depends", "help",
+	"hex|", "imply", "int|", "modules", "option", "optional", "prompt",
+	"range", "select", "string|", "tristate|", "visible",
+	NULL
+};
+
+/*
+ * The entry of list that the n bytes at i are, or NULL.
+ */
+static const char *
+kconfig_word(const struct line *lp, int i, int n, const char **list)
+{
+	for (; *list != NULL; list++)
+		if (strncmp(*list, ltext(lp) + i, n) == 0 &&
+		    ((*list)[n] == '\0' || (*list)[n] == '|'))
+			return (*list);
+	return (NULL);
+}
+
+/*
+ * Kconfig, as the kernel, Buildroot and BusyBox use it.  The state
+ * is 0 outside a help text, 1 after the help keyword, and from 2 the
+ * indent of the text plus two: the text runs to the first line
+ * indented less than its first, and is prose, left without color.
+ */
+static int
+kconfig_parse(const struct line *lp, int state, char *attr)
+{
+	const char	*kw;
+	int	 c, col, first = 1, i, j, len, name = 0;
+
+	len = llength(lp);
+	col = lineindent(lp, &i);
+	if (i >= len)
+		return (state);
+	if (state == 1 && col > 0)
+		state = col + 2;
+	if (state >= 2 && col >= state - 2)
+		return (state);
+	state = 0;
+
+	/* only the first word matters to the state */
+	while (i < len && (attr != NULL || first)) {
+		c = lgetc(lp, i);
+		if (c == '#') {
+			setattrs(attr, i, len - i, SYN_COMMENT);
+			break;
+		}
+		if (c == '"' || c == '\'') {
+			j = strend(lp, i, c);
+			setattrs(attr, i, j - i, SYN_STRING);
+			i = j;
+			first = 0;
+			continue;
+		}
+		if (c == '$' && i + 1 < len && lgetc(lp, i + 1) == '(') {
+			for (j = i; j < len && lgetc(lp, j) != ')'; j++)
+				;
+			if (j < len)
+				j++;
+			setattrs(attr, i, j - i, SYN_TYPE);
+			i = j;
+			continue;
+		}
+		if (!isalnum(c) && c != '_' && c != '-') {
+			i++;
+			continue;
+		}
+		for (j = i; j < len && (isalnum(c = lgetc(lp, j)) ||
+		    c == '_' || c == '-'); j++)
+			;
+		if (name) {
+			/* the symbol a config line defines */
+			setattrs(attr, i, j - i, SYN_TYPE);
+			name = 0;
+		} else if (first) {
+			if ((kw = kconfig_word(lp, i, j - i,
+			    kconfig_entries)) != NULL) {
+				setattrs(attr, i, j - i, SYN_KEYWORD);
+				name = strchr(kw, '|') != NULL;
+			} else if ((kw = kconfig_word(lp, i, j - i,
+			    kconfig_attrs)) != NULL) {
+				setattrs(attr, i, j - i, strchr(kw, '|') ?
+				    SYN_TYPE : SYN_PREPROC);
+				if (strcmp(kw, "help") == 0)
+					state = 1;
+			} else if (matchat(lp, i, "---help---") == j - i)
+				state = 1;
+		} else if (matchat(lp, i, "if") == j - i ||
+		    matchat(lp, i, "on") == j - i)
+			setattrs(attr, i, j - i, SYN_PREPROC);
+		else if (isdigit((unsigned char)lgetc(lp, i)) ||
+		    (j - i == 1 && strchr("ymn", lgetc(lp, i)) != NULL))
+			setattrs(attr, i, j - i, SYN_NUMBER);
+		first = 0;
+		i = j;
+	}
+	return (state);
+}
+#endif
 #ifdef MODE_YAML
 static const char *yaml_words[] = {
 	"true", "false", "null", "yes", "no", "on", "off",

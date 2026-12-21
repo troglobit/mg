@@ -1746,6 +1746,19 @@ same number if that one is gone, at the same column, or the end of
 the line if that is shorter now.
 .It Ic just-one-space
 Delete any whitespace around dot, then insert a space.
+.It Ic kconfig-mode
+Toggle kconfig mode, for the Kconfig and Config.in files of the
+Linux kernel, Buildroot and BusyBox.
+It selects the kconfig rules for syntax highlighting: the words that
+open an entry, the symbol a config line names, the attributes and
+types under it, strings, numbers and
+.Ql #
+comments.
+A help text is prose and is left without color, to the first line
+indented less than it.
+The tab stop is set to 8 and RET keeps the indent of the line.
+Files named Kconfig, Kconfig.*, Config.in and Config.in.* get the
+mode automatically.
 .It Ic keyboard-quit
 Abort the current action.
 .It Ic kill-buffer

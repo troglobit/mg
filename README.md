@@ -160,6 +160,7 @@ files listed, and can be turned on by hand with its `M-x` command:
 | `git`      | `git-commit-mode`   | `COMMIT_EDITMSG`, `MERGE_MSG`, `TAG_EDITMSG`, `git-rebase-todo`, ...                 |
 | `go`       | `go-mode`           | `*.go`                                                                               |
 | `json`     | `json-mode`         | `*.json`, `*.jsonc`                                                                  |
+| `kconfig`  | `kconfig-mode`      | `Kconfig`, `Kconfig.*`, `Config.in`, `Config.in.*`                                   |
 | `m4`       | `m4-mode`           | `configure.ac`, `configure.in`, `*.m4`                                               |
 | `make`     | `makefile-mode`     | `Makefile`, `Makefile.am`, `Makefile.in`, `*.mk`, ...                                |
 | `markdown` | `markdown-mode`     | `*.md`, `*.markdown`                                                                 |

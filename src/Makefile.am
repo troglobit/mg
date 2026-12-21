@@ -103,6 +103,9 @@ endif
 if MODE_JSON
 mg_SOURCES     += jsonmode.c
 endif
+if MODE_KCONFIG
+mg_SOURCES     += kconfigmode.c
+endif
 if MODE_M4
 mg_SOURCES     += m4mode.c
 endif
