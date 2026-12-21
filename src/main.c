@@ -225,6 +225,7 @@ main(int argc, char **argv)
 		extern void textmode_init(void);
 		extern void yamlmode_init(void);
 		extern void kconfigmode_init(void);
+		extern void orgmode_init(void);
 		extern void hexlmode_init(void);
 		extern void dtsmode_init(void);
 		extern void jsonmode_init(void);
@@ -302,6 +303,9 @@ main(int argc, char **argv)
 #endif
 #ifdef MODE_MARKDOWN
 		mdmode_init();
+#endif
+#ifdef MODE_ORG
+		orgmode_init();
 #endif
 #ifdef MODE_NROFF
 		nroffmode_init();

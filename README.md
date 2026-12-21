@@ -169,6 +169,7 @@ files listed, and can be turned on by hand with its `M-x` command:
 | `make`     | `makefile-mode`     | `Makefile`, `Makefile.am`, `Makefile.in`, `*.mk`, ...                                |
 | `markdown` | `markdown-mode`     | `*.md`, `*.markdown`                                                                 |
 | `nroff`    | `nroff-mode`        | `*.1` to `*.9`, `*.man`, `*.mdoc`                                                    |
+| `org`      | `org-mode`          | `*.org`                                                                              |
 | `python`   | `python-mode`       | `*.py`, scripts run by python                                                        |
 | `sh`       | `shell-script-mode` | `*.sh`, `.bashrc`, `.profile`, scripts run by sh, bash, ...                          |
 | `text`     | `text-mode`         | `*.txt`, `README`, `NEWS`, `TODO`, ...                                               |

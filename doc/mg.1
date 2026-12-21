@@ -2149,6 +2149,85 @@ Essentially, insert
 newlines, then back up over them.
 .It Ic open-rectangle
 Push the text of the rectangle right by its width, in spaces.
+.It Ic org-ctrl-c-ctrl-c
+Tick the check box of the list item on the line of dot, or untick
+it.
+Bound to C-c C-c in
+.Ic org-mode .
+.It Ic org-cycle
+On a heading, fold the section under it, with its subsections, or
+show it again.
+On any other line, insert a tab.
+Bound to TAB in
+.Ic org-mode .
+.It Ic org-do-demote
+Move the heading on the line of dot down a level, by adding a star.
+Bound to M-right in
+.Ic org-mode .
+.It Ic org-do-promote
+Move the heading on the line of dot up a level, by taking a star
+off.
+Bound to M-left in
+.Ic org-mode .
+.It Ic org-global-cycle
+Fold every section, leaving the headings, or show them all when one
+is folded.
+Bound to S-TAB in
+.Ic org-mode .
+.It Ic org-goto
+List the headings of the buffer in *outline*, where RET on one goes
+to it.
+Bound to C-c C-j in
+.Ic org-mode .
+.It Ic org-meta-return
+Start a new list item under the one dot is on, with its indent, its
+marker and an empty check box if it has one.
+On any other line, start a new heading at the level of the section
+dot is in.
+The text after dot goes along.
+Bound to M-RET in
+.Ic org-mode .
+.It Ic org-mode
+Toggle org mode, for notes and task lists kept as an outline.
+It selects the org rules for syntax highlighting: headings by their
+stars, TODO and DONE, the tags of a heading, #+KEYWORD lines, the
+blocks from #+BEGIN_ to #+END_, drawers, list items and their check
+boxes, links, time stamps, and *bold*, /italic/, _underlined_,
+=verbatim= and ~code~ text.
+TAB on a heading folds its section and S-TAB folds them all.
+C-c C-n and C-c C-p move by heading, C-c C-j lists the headings,
+M-RET starts a new heading or list item, C-c C-t steps a heading
+through TODO and DONE, C-c C-c ticks a check box, M-left and
+M-right move a heading up or down a level, and M-up and M-down move
+a heading with all under it past the one before or after.
+Where the terminal keeps M- with an arrow key to itself, type ESC
+and then the arrow key.
+There is no agenda, and no tables, clocking or export.
+Files named *.org get the mode automatically.
+.It Ic org-move-subtree-down
+Move the heading dot is under, with its text and the headings below
+it, past the next heading of the same level.
+A folded section stays folded.
+Bound to M-down in
+.Ic org-mode .
+.It Ic org-move-subtree-up
+Move the heading dot is under, with its text and the headings below
+it, back past the heading of the same level before it.
+Bound to M-up in
+.Ic org-mode .
+.It Ic org-next-visible-heading
+Go to the next heading that is not folded away.
+Bound to C-c C-n in
+.Ic org-mode .
+.It Ic org-previous-visible-heading
+Go to the previous heading that is not folded away.
+Bound to C-c C-p in
+.Ic org-mode .
+.It Ic org-todo
+Step the heading on the line of dot from nothing to TODO, to DONE,
+and back to nothing.
+Bound to C-c C-t in
+.Ic org-mode .
 .It Ic other-window
 The command to make the next (down the screen) window the current
 window.

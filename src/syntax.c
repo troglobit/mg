@@ -13,6 +13,7 @@
 #include <signal.h>
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 
 #include "def.h"
 #include "kbd.h"
@@ -200,6 +201,11 @@ static int	 kconfig_parse(const struct line *, int, char *);
 #ifdef MODE_MARKDOWN
 static int	 md_parse(const struct line *, int, char *);
 #endif
+#ifdef MODE_ORG
+static int	 org_parse(const struct line *, int, char *);
+
+#define ORG_BLOCK	1	/* between #+BEGIN_ and #+END_ */
+#endif
 #ifdef MODE_NROFF
 static int	 nroff_parse(const struct line *, int, char *);
 
@@ -329,6 +335,10 @@ static const struct syntax syntab[] = {
 	{ .sy_mode = "nroff", .sy_parse = nroff_parse, .sy_cstart = ".\\\"",
 	    .sy_cafter = "\\\"", .sy_verbatim = NROFF_REQUEST },
 	{ .sy_mode = "man", .sy_parse = man_parse },
+#endif
+#ifdef MODE_ORG
+	{ .sy_mode = "org", .sy_parse = org_parse, .sy_cstart = "#",
+	    .sy_verbatim = ORG_BLOCK },
 #endif
 #ifdef MODE_YAML
 	{ .sy_mode = "yaml", .sy_parse = yaml_parse, .sy_cstart = "#" },
@@ -1631,6 +1641,182 @@ kconfig_parse(const struct line *lp, int state, char *attr)
 		i = j;
 	}
 	return (state);
+}
+#endif
+
+#ifdef MODE_ORG
+/* Length of s when the line has it at i, in either case, else 0. */
+static int
+org_match(const struct line *lp, int i, const char *s)
+{
+	int	 n = strlen(s);
+
+	if (i + n > llength(lp) || strncasecmp(ltext(lp) + i, s, n) != 0)
+		return (0);
+	return (n);
+}
+
+/*
+ * Where the emphasis that the marker at i opens is closed, or 0: the
+ * marker comes after a blank or an opening bracket and before text,
+ * and its mate after text and before a blank or punctuation.
+ */
+static int
+org_emph(const struct line *lp, int i)
+{
+	int	 c, j, len = llength(lp), m = lgetc(lp, i);
+
+	if ((i > 0 && strchr(" \t-({'\"", lgetc(lp, i - 1)) == NULL) ||
+	    i + 2 >= len || isspace(lgetc(lp, i + 1)))
+		return (0);
+	for (j = i + 2; j < len; j++) {
+		if (lgetc(lp, j) != m || isspace(lgetc(lp, j - 1)))
+			continue;
+		c = j + 1 < len ? lgetc(lp, j + 1) : ' ';
+		if (isspace(c) || strchr("-.,;:!?')}\"", c) != NULL)
+			return (j);
+	}
+	return (0);
+}
+
+/*
+ * The text of a line from i: emphasis, [[links]] and <time stamps>.
+ * Outside a heading, base is SYN_NONE.
+ */
+static void
+org_text(const struct line *lp, int i, int base, char *attr)
+{
+	int	 c, cls, j, len = llength(lp);
+
+	while (i < len) {
+		c = lgetc(lp, i);
+		cls = c == '*' ? SYN_BOLD : c == '_' || c == '/' ? SYN_ULINE :
+		    c == '=' || c == '~' ? SYN_STRING : SYN_NONE;
+		if (cls != SYN_NONE && (j = org_emph(lp, i)) > 0) {
+			setattrs(attr, i, j + 1 - i, cls);
+			i = j + 1;
+		} else if (matchat(lp, i, "[[")) {
+			for (j = i + 2; j < len && !matchat(lp, j, "]]"); j++)
+				;
+			if (j < len)
+				j += 2;
+			setattrs(attr, i, j - i, SYN_PREPROC);
+			i = j;
+		} else if ((c == '<' || c == '[') && i + 10 < len &&
+		    isdigit(lgetc(lp, i + 1)) && lgetc(lp, i + 5) == '-' &&
+		    lgetc(lp, i + 8) == '-') {
+			for (j = i; j < len && lgetc(lp, j) != (c == '<' ?
+			    '>' : ']'); j++)
+				;
+			if (j < len)
+				j++;
+			setattrs(attr, i, j - i, SYN_TYPE);
+			i = j;
+		} else {
+			if (base != SYN_NONE)
+				setattr(attr, i, base);
+			i++;
+		}
+	}
+}
+
+/*
+ * Org: headings by their stars, with the TODO or DONE in front and
+ * the :tags: at the end, #+KEYWORD lines, blocks from #+BEGIN_ to
+ * #+END_, drawers, list items and their check boxes.
+ */
+static int
+org_parse(const struct line *lp, int state, char *attr)
+{
+	int	 c, i, j, len = llength(lp);
+
+	(void)lineindent(lp, &i);
+	if (org_match(lp, i, "#+end_")) {
+		setattrs(attr, i, len - i, SYN_PREPROC);
+		return (0);
+	}
+	if (state & ORG_BLOCK) {
+		setattrs(attr, 0, len, SYN_QUOTE);
+		return (state);
+	}
+	if (org_match(lp, i, "#+begin_")) {
+		setattrs(attr, i, len - i, SYN_PREPROC);
+		return (ORG_BLOCK);
+	}
+	/* the blocks are all the state there is */
+	if (attr == NULL || i >= len)
+		return (0);
+	c = lgetc(lp, i);
+	if (c == '#' && (i + 1 == len || lgetc(lp, i + 1) == ' ')) {
+		setattrs(attr, i, len - i, SYN_COMMENT);
+		return (0);
+	}
+	if (matchat(lp, i, "#+")) {
+		/* #+TITLE: and the like */
+		for (j = i; j < len && lgetc(lp, j) != ':' &&
+		    !isspace(lgetc(lp, j)); j++)
+			;
+		if (j < len && lgetc(lp, j) == ':')
+			j++;
+		setattrs(attr, i, j - i, SYN_PREPROC);
+		org_text(lp, j, SYN_NONE, attr);
+		return (0);
+	}
+	if (c == '*' && i == 0) {
+		if ((j = org_stars(lp)) > 0) {
+			setattrs(attr, 0, j + 1, SYN_HEADING);
+			i = j + 1;
+			if ((j = matchat(lp, i, "TODO ")) != 0)
+				setattrs(attr, i, j, SYN_NUMBER);
+			else if ((j = matchat(lp, i, "DONE ")) != 0)
+				setattrs(attr, i, j, SYN_TYPE);
+			i += j;
+			/* the :tags: that end the line */
+			for (j = len; j > i && lgetc(lp, j - 1) != ' '; j--)
+				;
+			if (len - j < 3 || lgetc(lp, j) != ':' ||
+			    lgetc(lp, len - 1) != ':')
+				j = len;
+			org_text(lp, i, SYN_HEADING, attr);
+			setattrs(attr, j, len - j, SYN_KEYWORD);
+			return (0);
+		}
+	}
+	if (c == ':') {
+		/* a drawer, or a property in one */
+		for (j = i + 1; j < len && lgetc(lp, j) != ':' &&
+		    !isspace(lgetc(lp, j)); j++)
+			;
+		if (j < len && lgetc(lp, j) == ':' && j > i + 1) {
+			setattrs(attr, i, j + 1 - i, SYN_PREPROC);
+			i = j + 1;
+		}
+	} else if ((c == '-' || c == '+' || (c == '*' && i > 0)) &&
+	    i + 1 < len && lgetc(lp, i + 1) == ' ') {
+		setattr(attr, i, SYN_KEYWORD);
+		i += 2;
+	} else if (isdigit(c)) {
+		for (j = i; j < len && isdigit(lgetc(lp, j)); j++)
+			;
+		if (j + 1 < len && (lgetc(lp, j) == '.' ||
+		    lgetc(lp, j) == ')') && lgetc(lp, j + 1) == ' ') {
+			setattrs(attr, i, j + 1 - i, SYN_KEYWORD);
+			i = j + 2;
+		}
+	} else if ((j = matchat(lp, i, "SCHEDULED:")) != 0 ||
+	    (j = matchat(lp, i, "DEADLINE:")) != 0 ||
+	    (j = matchat(lp, i, "CLOSED:")) != 0) {
+		setattrs(attr, i, j, SYN_PREPROC);
+		i += j;
+	}
+	/* the check box of a list item */
+	if (i + 2 < len && lgetc(lp, i) == '[' && lgetc(lp, i + 2) == ']' &&
+	    strchr(" xX-", lgetc(lp, i + 1)) != NULL) {
+		setattrs(attr, i, 3, SYN_TYPE);
+		i += 3;
+	}
+	org_text(lp, i, SYN_NONE, attr);
+	return (0);
 }
 #endif
 #ifdef MODE_YAML

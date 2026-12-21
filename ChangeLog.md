@@ -26,6 +26,11 @@ All relevant changes to the project are documented in this file.
 - New `hexl-mode` shows the bytes of the buffer as a hex dump and
   lets them be patched, by hex digit or by character.  Saving writes
   the bytes back.  `hexl-find-file` opens a file that way
+- New `org-mode` for `*.org` files: highlighting, `TAB` and `S-TAB`
+  fold sections, `M-RET` starts a heading or list item, `C-c C-t` steps
+  through TODO and DONE, `C-c C-c` ticks a check box, and `M-up` and
+  `M-down` move a subtree.  The outline and task list only, there is
+  no agenda
 - New menu bar, opened with `F10` or ``M-` ``: the arrow keys or the
   underlined letters pick a menu and an item, `C-g` or `ESC ESC` close
   it.  `menu-bar-mode` keeps it on the top row, for the mouse.  The

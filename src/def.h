@@ -786,6 +786,7 @@ void		 syn_annotate(const struct syntax *);
 #define syn_parse(sy, lp, st, attr)	0
 #endif
 int		 man_parse(const struct line *, int, char *);
+int		 org_stars(const struct line *);
 
 /* what git format-patch --cover-letter leaves for the subject and blurb */
 #define MAIL_SUBJECT	"*** SUBJECT HERE ***"

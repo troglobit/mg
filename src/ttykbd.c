@@ -135,6 +135,7 @@ ttykeyname(const KCHAR *keys, int n, int *used)
 		{ key_cpgup, "C-PgUp" }, { key_cpgdn, "C-PgDn" },
 		{ key_shifthome, "S-Home" }, { key_shiftend, "S-End" },
 		{ key_shiftpgup, "S-PgUp" }, { key_shiftpgdn, "S-PgDn" },
+		{ "\033[Z", "S-TAB" },
 	};
 	const char	*name = NULL;
 	int	 i, j, len;

@@ -124,6 +124,9 @@ endif
 if MODE_NROFF
 mg_SOURCES     += nroffmode.c
 endif
+if MODE_ORG
+mg_SOURCES     += orgmode.c
+endif
 if MODE_PYTHON
 mg_SOURCES     += pymode.c
 endif
