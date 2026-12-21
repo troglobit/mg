@@ -1333,6 +1333,14 @@ Set all characters in the region to lower case.
 Set characters to lower case, starting at the dot, and ending
 .Va n
 words away.
+.It Ic dts-mode
+Toggle dts mode, for device tree sources.
+It selects the dts rules for syntax highlighting: node names, labels
+and the references to them, strings, numbers, comments, directives
+such as /dts-v1/, and the lines for the C preprocessor.
+The tab stop is set to 8 and RET keeps the indent of the line.
+Files named *.dts, *.dtsi, *.dtso, *.overlay and *.its get the mode
+automatically.
 .It Ic editorconfig-mode
 Toggle EditorConfig mode, which is on by default.
 When a file is read, the

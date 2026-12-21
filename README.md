@@ -157,6 +157,7 @@ files listed, and can be turned on by hand with its `M-x` command:
 | `cmake`    | `cmake-mode`        | `CMakeLists.txt`, `*.cmake`                                                          |
 | `conf`     | `conf-mode`         | `*.conf`, `*.ini`, `*.toml`, systemd units, `fstab`, `ssh_config`, `.gitconfig`, ... |
 | `diff`     | `diff-mode`         | `*.diff`, `*.patch`, `*.rej`                                                         |
+| `dts`      | `dts-mode`          | `*.dts`, `*.dtsi`, `*.dtso`, `*.overlay`, `*.its`                                    |
 | `git`      | `git-commit-mode`   | `COMMIT_EDITMSG`, `MERGE_MSG`, `TAG_EDITMSG`, `git-rebase-todo`, ...                 |
 |            | `gitignore-mode`    | `.gitignore`, `.dockerignore`, `.git/info/exclude`                                   |
 |            | `gitattributes-mode`| `.gitattributes`                                                                     |

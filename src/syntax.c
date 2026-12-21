@@ -174,6 +174,9 @@ static const char *conf_keywords[] = {
 
 static int	 conf_lead(const struct line *, char *);
 #endif
+#ifdef MODE_DTS
+static int	 dts_parse(const struct line *, int, char *);
+#endif
 #ifdef MODE_GIT
 static int	 commit_parse(const struct line *, int, char *);
 static int	 gitignore_parse(const struct line *, int, char *);
@@ -296,6 +299,10 @@ static const struct syntax syntab[] = {
 #ifdef MODE_DIFF
 	{ .sy_mode = "diff", .sy_parse = diff_parse,
 	    .sy_verbatim = DIFF_HUNK | DIFF_MAIL | DIFF_FILE | DIFF_STAT },
+#endif
+#ifdef MODE_DTS
+	{ .sy_mode = "dts", .sy_parse = dts_parse,
+	    .sy_cstart = "/*", .sy_cend = "*/" },
 #endif
 #ifdef MODE_GIT
 	{ .sy_mode = "git-commit", .sy_parse = commit_parse, .sy_cstart = "#",
@@ -1272,6 +1279,130 @@ md_parse(const struct line *lp, int state, char *attr)
 }
 #endif
 
+#ifdef MODE_DTS
+/* The directives of the C preprocessor that device trees are run through */
+static const char *dts_cpp[] = {
+	"define", "elif", "else", "endif", "error", "if", "ifdef", "ifndef",
+	"include", "pragma", "undef",
+	NULL
+};
+
+/* True for the bytes of a node, property or label name. */
+static int
+dts_namec(int c)
+{
+	return (isalnum(c) || (c != '\0' && strchr(",._+-@#?", c) != NULL));
+}
+
+/*
+ * Device tree source.  The state is 1 in a comment that the line
+ * leaves open.  A name is a label before a colon and a node before a
+ * brace; the name of a property is left alone, as most of the text
+ * is that.  A # only starts a preprocessor line before one of its
+ * directives, since #address-cells is a property.
+ */
+static int
+dts_parse(const struct line *lp, int state, char *attr)
+{
+	const char	**w;
+	int	 bytes = 0, c, i, j, k, len, n;
+
+	len = llength(lp);
+	(void)lineindent(lp, &i);
+	if (!state && i < len && lgetc(lp, i) == '#') {
+		for (j = i + 1; j < len && isalpha(lgetc(lp, j)); j++)
+			;
+		for (w = dts_cpp; *w != NULL; w++)
+			if (matchat(lp, i + 1, *w) == j - i - 1)
+				break;
+		if (*w != NULL) {
+			setattrs(attr, i, j - i, SYN_PREPROC);
+			/* the <file> of an include */
+			for (i = j; i < len && isspace(lgetc(lp, i)); i++)
+				;
+			if (i < len && lgetc(lp, i) == '<' &&
+			    strcmp(*w, "include") == 0) {
+				for (j = i; j < len && lgetc(lp, j) != '>'; j++)
+					;
+				if (j < len)
+					j++;
+				setattrs(attr, i, j - i, SYN_STRING);
+				i = j;
+			}
+		}
+	}
+	while (i < len) {
+		c = lgetc(lp, i);
+		if (state) {
+			if ((n = matchat(lp, i, "*/")) != 0) {
+				setattrs(attr, i, n, SYN_COMMENT);
+				i += n;
+				state = 0;
+			} else
+				setattr(attr, i++, SYN_COMMENT);
+		} else if (matchat(lp, i, "//")) {
+			setattrs(attr, i, len - i, SYN_COMMENT);
+			break;
+		} else if (matchat(lp, i, "/*")) {
+			setattrs(attr, i, 2, SYN_COMMENT);
+			i += 2;
+			state = 1;
+		} else if (c == '"') {
+			j = strend(lp, i, c);
+			setattrs(attr, i, j - i, SYN_STRING);
+			i = j;
+		} else if (c == '/' && i + 1 < len &&
+		    isalpha(lgetc(lp, i + 1))) {
+			/* a directive, as /dts-v1/ and /delete-node/ */
+			for (j = i + 1; j < len && (isalnum(c = lgetc(lp, j)) ||
+			    c == '-'); j++)
+				;
+			if (j < len && lgetc(lp, j) == '/')
+				setattrs(attr, i, ++j - i, SYN_KEYWORD);
+			i = j;
+		} else if (c == '&') {
+			/* a reference to a label, or to a {/path} */
+			j = i + 1;
+			if (j < len && lgetc(lp, j) == '{')
+				for (; j < len && lgetc(lp, j - 1) != '}'; j++)
+					;
+			else
+				for (; j < len && dts_namec(lgetc(lp, j)); j++)
+					;
+			setattrs(attr, i, j - i, SYN_TYPE);
+			i = j;
+		} else if (dts_namec(c)) {
+			for (j = i; j < len && dts_namec(lgetc(lp, j)); j++)
+				;
+			for (k = j; k < len && isspace(lgetc(lp, k)); k++)
+				;
+			c = k < len ? lgetc(lp, k) : '\0';
+			if (c == ':' && k == j)
+				setattrs(attr, i, j - i, SYN_TYPE);
+			else if (c == '{')
+				setattrs(attr, i, j - i, SYN_KEYWORD);
+			else if (bytes || isdigit((unsigned char)lgetc(lp, i))) {
+				/* a number, when it is all digits */
+				k = matchat(lp, i, "0x") ? i + 2 : i;
+				for (; k < j && isxdigit(lgetc(lp, k)); k++)
+					;
+				for (; k < j && strchr("UuLl",
+				    lgetc(lp, k)) != NULL; k++)
+					;
+				if (k == j)
+					setattrs(attr, i, j - i, SYN_NUMBER);
+			}
+			i = j;
+		} else {
+			/* [ ] holds bytes in hex, with no 0x */
+			if (c == '[' || c == ']')
+				bytes = c == '[';
+			i++;
+		}
+	}
+	return (state);
+}
+#endif
 
 #ifdef MODE_GIT
 /*

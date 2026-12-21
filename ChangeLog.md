@@ -22,6 +22,7 @@ All relevant changes to the project are documented in this file.
 - New `gitignore-mode` and `gitattributes-mode` with syntax
   highlighting, for `.gitignore`, `.dockerignore` and `.gitattributes`.
   `.gitmodules` and the `config` of a repository get `conf-mode`
+- New `dts-mode` with syntax highlighting, for device tree sources
 - New menu bar, opened with `F10` or ``M-` ``: the arrow keys or the
   underlined letters pick a menu and an item, `C-g` or `ESC ESC` close
   it.  `menu-bar-mode` keeps it on the top row, for the mouse.  The

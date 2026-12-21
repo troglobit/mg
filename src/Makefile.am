@@ -94,6 +94,9 @@ endif
 if MODE_DIFF
 mg_SOURCES     += diffmode.c
 endif
+if MODE_DTS
+mg_SOURCES     += dtsmode.c
+endif
 if MODE_GIT
 mg_SOURCES     += gitmode.c
 endif
