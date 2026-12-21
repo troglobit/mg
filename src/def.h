@@ -836,6 +836,18 @@ void		 mouse_tty(int);
 void		 mouse_skip(void);
 int		 mouseevent(int, int);
 
+/* outline.c */
+struct outline {
+	struct line	*lp;		/* the line of a heading */
+	int		 line;		/* and its number */
+	int		 level;
+};
+int		 outline_heads(struct outline **,
+		     int (*)(const struct line *, int));
+int		 outline_go(int, int (*)(struct outline **));
+int		 outline_fold(int (*)(struct outline **));
+int		 outline_foldall(int (*)(struct outline **));
+int		 outline_list(int (*)(struct outline **));
 
 /* hexlmode.c */
 #define HEXL_BYTES	16	/* bytes on a line */

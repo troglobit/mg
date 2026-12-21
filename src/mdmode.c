@@ -8,7 +8,6 @@
  */
 
 #include <ctype.h>
-#include <limits.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -442,12 +441,6 @@ md_item(int f, int n)
 	return (s);
 }
 
-struct mdhead {
-	struct line	*lp;
-	int	 line;
-	int	 level;
-};
-
 /* Whether lp is the row of = or - under a heading, no heading itself. */
 static int
 md_underrow(const struct line *lp)
@@ -462,201 +455,61 @@ md_underrow(const struct line *lp)
 }
 
 /*
- * The headings of the buffer, as the highlighting has them, so those
- * in code blocks are left out: the list through headp, to free, and
- * its length, or -1 when out of memory.
+ * The level of the heading on lp, or 0, for outline_heads(): by its
+ * count of #, or 1 and 2 for a heading with a row of = or - under it.
  */
 static int
-md_heads(struct mdhead **headp)
+md_level(const struct line *lp, int marked)
 {
-	const struct syntax	*sy = syntax_lookup(curbp);
-	struct mdhead	*head = NULL, *newh;
-	struct line	*lp;
-	char	*attr = NULL, *newa;
-	int	 attrsz = 0, i, is, line = 0, n = 0, size = 0, state = 0;
+	int	 i, n;
 
-	for (lp = bfirstlp(curbp); lp != curbp->b_headp; lp = lforw(lp)) {
-		line++;
-		if (llength(lp) > attrsz) {
-			if ((newa = realloc(attr, 2 * llength(lp))) == NULL)
-				goto nomem;
-			attr = newa;
-			attrsz = 2 * llength(lp);
-		}
-		if (sy != NULL) {
-			state = syn_parse(sy, lp, state, attr);
-			is = llength(lp) > 0 && attr[0] == SYN_HEADING &&
-			    !md_underrow(lp);
-		} else
-			is = llength(lp) > 1 && lgetc(lp, 0) == '#';
-		if (!is)
-			continue;
-		if (n == size) {
-			size = size ? 2 * size : 32;
-			if ((newh = reallocarray(head, size,
-			    sizeof(*head))) == NULL)
-				goto nomem;
-			head = newh;
-		}
-		head[n].lp = lp;
-		head[n].line = line;
-		for (i = 0; i < llength(lp) && isblank(lgetc(lp, i)); i++)
-			;
-		for (is = 0; i < llength(lp) && lgetc(lp, i) == '#'; i++)
-			is++;
-		if (is == 0)
-			is = llength(lforw(lp)) > 0 &&
-			    lgetc(lforw(lp), 0) == '=' ? 1 : 2;
-		head[n++].level = is;
-	}
-	free(attr);
-	*headp = head;
+	if (marked < 0 ? llength(lp) < 2 || lgetc(lp, 0) != '#' :
+	    !marked || md_underrow(lp))
+		return (0);
+	for (i = 0; i < llength(lp) && isblank(lgetc(lp, i)); i++)
+		;
+	for (n = 0; i < llength(lp) && lgetc(lp, i) == '#'; i++)
+		n++;
+	if (n == 0)
+		n = llength(lforw(lp)) > 0 && lgetc(lforw(lp), 0) == '=' ?
+		    1 : 2;
 	return (n);
-nomem:
-	free(attr);
-	free(head);
-	(void)dobeep_msg("Out of memory");
-	return (-1);
 }
 
-/* Go n headings on from dot, or back for a negative n. */
 static int
-md_gohead(int n)
+md_heads(struct outline **headp)
 {
-	struct mdhead	*head;
-	int	 i, j, nhead;
-
-	if ((nhead = md_heads(&head)) < 0)
-		return (FALSE);
-	/* not to the headings folded away */
-	for (i = j = 0; i < nhead; i++)
-		if (!lhidden(head[i].lp))
-			head[j++] = head[i];
-	nhead = j;
-	/* i: the first heading after dot, or the last one before it */
-	for (i = 0; i < nhead && head[i].line <= curwp->w_dotline; i++)
-		;
-	if (n < 0)
-		for (i--; i >= 0 && head[i].line >= curwp->w_dotline; i--)
-			;
-	i += n < 0 ? n + 1 : n - 1;
-	if (n == 0 || i < 0 || i >= nhead) {
-		free(head);
-		return (dobeep_msg("No more headings"));
-	}
-	curwp->w_dotp = head[i].lp;
-	curwp->w_doto = 0;
-	curwp->w_dotline = head[i].line;
-	curwp->w_rflag |= WFMOVE;
-	free(head);
-	return (TRUE);
+	return (outline_heads(headp, md_level));
 }
 
 static int
 md_nexthead(int f, int n)
 {
-	return (md_gohead(n));
+	return (outline_go(n, md_heads));
 }
 
 static int
 md_prevhead(int f, int n)
 {
-	return (md_gohead(-n));
+	return (outline_go(-n, md_heads));
 }
 
-/* Where the section of heading i ends: the next one of its level. */
-static struct line *
-md_sectend(const struct mdhead *head, int nhead, int i, int level)
-{
-	for (i++; i < nhead && head[i].level > level; i++)
-		;
-	return (i < nhead ? head[i].lp : curbp->b_headp);
-}
-
-/*
- * Fold the section dot is in, with its subsections, under its
- * heading, or show it again when any of it is folded.
- */
 static int
 md_fold(int f, int n)
 {
-	struct mdhead	*head;
-	struct line	*end;
-	int	 i, nhead, s = TRUE;
-
-	if ((nhead = md_heads(&head)) < 0)
-		return (FALSE);
-	for (i = nhead - 1; i >= 0 && head[i].line > curwp->w_dotline; i--)
-		;
-	if (i < 0)
-		s = dobeep_msg("No heading");
-	else {
-		end = md_sectend(head, nhead, i, head[i].level);
-		if (!foldrange(curbp, head[i].lp, end, FALSE) &&
-		    !foldrange(curbp, head[i].lp, end, TRUE))
-			s = dobeep_msg("Nothing to fold");
-	}
-	free(head);
-	return (s);
+	return (outline_fold(md_heads));
 }
 
-/*
- * Fold every section, leaving the headings, or show them all when
- * one is folded.
- */
 static int
 md_foldall(int f, int n)
 {
-	struct mdhead	*head;
-	int	 any = FALSE, i, nhead;
-
-	if (foldrange(curbp, curbp->b_headp, curbp->b_headp, FALSE))
-		return (TRUE);
-	if ((nhead = md_heads(&head)) < 0)
-		return (FALSE);
-	for (i = 0; i < nhead; i++)
-		if (foldrange(curbp, head[i].lp,
-		    md_sectend(head, nhead, i, INT_MAX), TRUE))
-			any = TRUE;
-	free(head);
-	return (any ? TRUE : dobeep_msg("Nothing to fold"));
+	return (outline_foldall(md_heads));
 }
 
-/*
- * List the headings of the buffer in *outline*, as locations, so RET
- * on one goes to it and next-error steps through them.
- */
 static int
 md_outline(int f, int n)
 {
-	struct buffer	*bp;
-	struct mdhead	*head;
-	struct maps_s	*mode;
-	int	 i, nhead;
-
-	if (curbp->b_fname[0] == '\0')
-		return (dobeep_msg("Buffer has no file"));
-	if ((nhead = md_heads(&head)) <= 0)
-		return (nhead == 0 ? dobeep_msg("No headings") : FALSE);
-	if ((mode = name_mode("compile")) == NULL)
-		mode = popmode("view");
-	if ((bp = popbuffer("*outline*", mode)) == NULL) {
-		free(head);
-		return (FALSE);
-	}
-	/* the lines compile has before its output */
-	addline(bp, "Headings");
-	addline(bp, "");
-	addline(bp, "");
-	for (i = 0; i < nhead; i++)
-		addlinef(bp, "%s:%d: %.*s", curbp->b_fname, head[i].line,
-		    llength(head[i].lp), ltext(head[i].lp));
-	addline(bp, "");
-	free(head);
-#ifdef ENABLE_COMPILE_GREP
-	next_error_buf(bp);
-#endif
-	return (popselect(bp));
+	return (outline_list(md_heads));
 }
 
 /* Tick the task list item on the line of dot, - [ ], or untick it. */
