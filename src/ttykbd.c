@@ -263,6 +263,17 @@ bindcx(const char *func, const char *seq)
 	}
 }
 
+/* Bind func to ESC followed by the sequence the key sends. */
+static void
+bindesc(const char *func, const char *key)
+{
+	char	 seq[16];
+
+	if (key != NULL && (size_t)snprintf(seq, sizeof(seq), "\033%s",
+	    key) < sizeof(seq))
+		dobindkey(fundamental_map, func, seq);
+}
+
 /*
  * Turn on function keys using keypad_xmit, then load a keys file, if
  * available.  The keys file is located in the same manner as the startup
@@ -348,6 +359,11 @@ ttykeymapinit(void)
 		dobindkey(fundamental_map, "windmove-right", key_aright);
 	if (key_aleft)
 		dobindkey(fundamental_map, "windmove-left", key_aleft);
+	/* ESC and then the arrow key, where the terminal keeps M-up */
+	bindesc("windmove-up", key_up);
+	bindesc("windmove-down", key_down);
+	bindesc("windmove-right", key_right);
+	bindesc("windmove-left", key_left);
 
 	if (key_cpgup)
 		dobindkey(fundamental_map, "beginning-of-buffer", key_cpgup);
