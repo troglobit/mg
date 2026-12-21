@@ -162,7 +162,7 @@ foundparen(char *funstr, int llen, int lnum)
 			elen++;
 
 		if (*p == '\\') {
-			esc = 1;
+			esc = !esc;
 		} else if (*p == '(') {
 			if (lastchr != NULL && *lastchr == '(')
 				return(dobeep_num("Multiple consecutive "\
@@ -242,7 +242,8 @@ foundparen(char *funstr, int llen, int lnum)
 					inquote--;
 			} else if (*prechr == '"' && inquote == 0) {
 				return(dobeep_num("Parse error line:", lnm));
-			}
+			} else
+				esc = 0;
 			endp = NULL;
 			spc = 0;
 		} else if (endp == NULL && (*p == ' ' || *p == '\t')) {
