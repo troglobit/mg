@@ -783,7 +783,7 @@ void		 syn_annotate(const struct syntax *);
 #define syn_state(sy, bp, lp)		0
 #define syn_class(bp, lp, o)		SYN_NONE
 #define syn_annotate(sy)		do { } while (0)
-#define syn_parse(sy, lp, st, attr)	0
+#define syn_parse(sy, lp, st, attr)	((void)(st), 0)
 #endif
 int		 man_parse(const struct line *, int, char *);
 int		 rst_adornment(const struct line *);
