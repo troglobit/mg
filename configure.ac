@@ -1,5 +1,5 @@
 # Written by Joachim Wiberg <troglobit@gmail.com> and put in the public domain.
-m4_define([MG_MODES], [cmake conf diff dts git go hexl json kconfig m4 make markdown nroff org python sh text yaml yang])
+m4_define([MG_MODES], [awk cmake conf diff dts git go hexl json kconfig m4 make markdown nroff org python sh text yaml yang])
 AC_INIT([Mg], [4.8], [https://github.com/troglobit/mg/issues], [mg])
 AC_CONFIG_AUX_DIR(build-aux)
 AM_INIT_AUTOMAKE([1.11 foreign])

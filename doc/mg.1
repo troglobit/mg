@@ -951,6 +951,16 @@ When one is left behind, visiting the file says so, and
 reads it back.
 Nothing is auto-saved with
 .Fl s .
+.It Ic awk-mode
+Toggle awk mode, which selects the awk rules for syntax highlighting:
+keywords, the patterns BEGIN and END, the built-in variables, fields
+such as $1, strings, regular expressions, numbers and
+.Ql #
+comments.
+TAB, RET and } indent as in
+.Ic c-mode .
+Files named *.awk get the mode automatically, as do scripts run by
+awk, gawk, mawk or nawk.
 .It Ic back-to-indentation
 Move the dot to the first non-whitespace character on the current line.
 .It Ic backup-to-home-directory

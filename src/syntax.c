@@ -58,6 +58,19 @@ static const char *cxx_keywords[] = {
 };
 #endif
 
+#ifdef MODE_AWK
+static const char *awk_keywords[] = {
+	"break", "continue", "delete", "do", "else", "exit", "for", "func",
+	"function", "getline", "if", "in", "next", "nextfile", "print",
+	"printf", "return", "while",
+	"BEGIN|", "BEGINFILE|", "END|", "ENDFILE|",
+	"ARGC|", "ARGV|", "CONVFMT|", "ENVIRON|", "FILENAME|", "FNR|",
+	"FS|", "NF|", "NR|", "OFMT|", "OFS|", "ORS|", "RLENGTH|", "RS|",
+	"RSTART|", "SUBSEP|",
+	NULL
+};
+#endif
+
 #ifdef MODE_SH
 static const char *sh_keywords[] = {
 	"break", "case", "continue", "do", "done", "elif", "else",
@@ -252,6 +265,7 @@ struct syntax {
 	int		  sy_atsubst;	/* @VAR@ configure substitutions */
 	const char	 *sy_mstr[2];	/* multiline string delimiters	*/
 	int		  sy_rawstr;	/* no escapes in those strings	*/
+	int		  sy_regex;	/* /regex/ where a value may be	*/
 	int		  sy_stateless;	/* sy_parse always returns 0	*/
 	/* the start of a line; may not open cross-line state */
 	int		(*sy_lead)(const struct line *, char *);
@@ -270,6 +284,10 @@ static const struct syntax syntab[] = {
 	{ .sy_mode = "c++", .sy_keywords = cxx_keywords, .sy_slcomm = { "//" },
 	    .sy_mcs = "/*", .sy_mce = "*/", .sy_preproc = 1,
 	    .sy_cstart = "//" },
+#endif
+#ifdef MODE_AWK
+	{ .sy_mode = "awk", .sy_keywords = awk_keywords, .sy_slcomm = { "#" },
+	    .sy_dollar = "(", .sy_regex = 1, .sy_cstart = "#" },
 #endif
 #ifdef MODE_SH
 	{ .sy_mode = "shell-script", .sy_keywords = sh_keywords,
@@ -587,6 +605,28 @@ syn_parse(const struct syntax *sy, const struct line *lp, int incom,
 				incom = j + 2;
 				setattrs(attr, i, n, SYN_STRING);
 				i += n;
+				continue;
+			}
+		}
+		if (sy->sy_regex && c == '/') {
+			/* a regex after an operator, a division after a value */
+			for (j = i - 1; j >= 0 && isspace(lgetc(lp, j)); j--)
+				;
+			if (j < 0 || strchr("(,~!&|{};=:?", lgetc(lp, j)) != NULL) {
+				/* a / in a [class] does not end it */
+				for (j = i + 1, n = 0; j < len; j++) {
+					c = lgetc(lp, j);
+					if (c == '\\')
+						j++;
+					else if (c == '[' || c == ']')
+						n = c == '[';
+					else if (c == '/' && !n)
+						break;
+				}
+				j = j < len ? j + 1 : len;
+				setattrs(attr, i, j - i, SYN_STRING);
+				i = j;
+				prev_sep = 0;
 				continue;
 			}
 		}

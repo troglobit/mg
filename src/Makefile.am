@@ -85,6 +85,9 @@ endif
 #
 # The file modes, see --with-modes
 #
+if MODE_AWK
+mg_SOURCES     += awkmode.c
+endif
 if MODE_CMAKE
 mg_SOURCES     += cmakemode.c
 endif

@@ -227,6 +227,10 @@ static const struct {
 	const char	*interp;
 	const char	*mode;
 } shebangs[] = {
+	{ "awk",	"awk-mode" },
+	{ "gawk",	"awk-mode" },
+	{ "mawk",	"awk-mode" },
+	{ "nawk",	"awk-mode" },
 	{ "sh",		"shell-script-mode" },
 	{ "ash",	"shell-script-mode" },
 	{ "bash",	"shell-script-mode" },

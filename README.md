@@ -154,6 +154,7 @@ files listed, and can be turned on by hand with its `M-x` command:
 
 | **Name**   | **Mode**            | **Files**                                                                            |
 |------------|---------------------|--------------------------------------------------------------------------------------|
+| `awk`      | `awk-mode`          | `*.awk`, scripts run by awk, gawk, ...                                               |
 | `cmake`    | `cmake-mode`        | `CMakeLists.txt`, `*.cmake`                                                          |
 | `conf`     | `conf-mode`         | `*.conf`, `*.ini`, `*.toml`, systemd units, `fstab`, `ssh_config`, `.gitconfig`, ... |
 | `diff`     | `diff-mode`         | `*.diff`, `*.patch`, `*.rej`                                                         |
