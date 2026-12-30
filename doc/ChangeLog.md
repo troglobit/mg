@@ -26,6 +26,8 @@ All relevant changes to the project are documented in this file.
   where one fits.  It is still tabs where they are asked for: by
   `indent_style = tab` in an `.editorconfig`, and in go and makefile
   mode
+- `--enable-size-optimizations` builds without PIE, which makes the
+  binary a sixth smaller.  It is then not loaded at a random address
 
 ### Fixes
 

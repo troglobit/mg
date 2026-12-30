@@ -145,6 +145,23 @@ AS_IF([test "x$enable_size_optimizations" = "xyes"],
 	AC_DEFINE(TINY, 1, [Enable extreme size optimizations]),
 	enable_tiny="no")
 
+# A position independent executable has a relocation for every pointer
+# in a table, and mg is full of those: commands, keymaps and keywords.
+# Without PIE they are not needed.  Where the toolchain cannot do that,
+# packing them saves nearly as much.
+TINY_FLAGS=
+AS_IF([test "x$enable_tiny" = "xyes"], [
+	for flags in "-fno-pie -no-pie" "-Wl,-z,pack-relative-relocs"; do
+		AC_MSG_CHECKING([whether the linker takes $flags])
+		save_CFLAGS="$CFLAGS"
+		CFLAGS="$CFLAGS -Werror $flags"
+		AC_LINK_IFELSE([AC_LANG_PROGRAM([], [])], [ok=yes], [ok=no])
+		CFLAGS="$save_CFLAGS"
+		AC_MSG_RESULT([$ok])
+		AS_IF([test "x$ok" = "xyes"], [TINY_FLAGS="$flags"; break])
+	done])
+AC_SUBST(TINY_FLAGS)
+
 AS_IF([test "x$enable_autoexec" != "xno"], enable_autoexec="yes"
 	AC_DEFINE(ENABLE_AUTOEXEC, 1, [Enable auto-exec support]))
 

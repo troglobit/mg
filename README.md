@@ -195,6 +195,11 @@ To build the smallest possible mg, with many features removed:
     make
     sudo make install-strip
 
+Size optimization builds mg without PIE, since the relocations for it
+make up a sixth of the binary.  The price is that the program is not
+loaded at a random address.  Leave the option out where that matters
+more than the size.
+
 To build a completely static mg with all features:
 
     ./configure LDFLAGS="-static"

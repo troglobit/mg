@@ -29,7 +29,7 @@ mg_CFLAGS       += -fomit-frame-pointer -fdata-sections -ffunction-sections	\
 		   -fno-stack-protector -fno-asynchronous-unwind-tables -flto	\
 		   -fmerge-all-constants -fno-ident -finline-small-functions	\
 		   -Wl,--gc-sections -Wl,-z,norelro -Wl,--hash-style=gnu	\
-		   -Wl,--build-id=none
+		   -Wl,--build-id=none $(TINY_FLAGS)
 endif
 mg_LDADD         = $(LIBS) $(LIBOBJS)
 
