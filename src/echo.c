@@ -1161,7 +1161,13 @@ veread(const char *fp, char *buf, size_t nbuf, int flag, va_list ap)
 			}
 			/* fallthrough */
 
-		default:			/* as bound in the editor */
+		default:
+			/* a printable key is text, whatever it is bound to */
+			if (c >= ' ' && c != CCHR('?')) {
+				y = mbinsertc(c);
+				break;
+			}
+			/* the rest as bound in the editor */
 #ifdef ENABLE_IDO
 			esc = (c == CCHR('['));
 #endif
