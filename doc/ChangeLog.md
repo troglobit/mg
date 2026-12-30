@@ -3,39 +3,32 @@ Change Log
 
 All relevant changes to the project are documented in this file.
 
-[UNRELEASED][]
---------------
+[v5.1][UNRELEASED]
+---------------------
 
 ### Changes
 
 - New `visual-line-mode`, issue #61, for prose written as one long
   line a paragraph: lines wrap at the blanks between words, and `C-a`,
   `C-e`, `C-k`, `C-n`, `C-p` and the arrow keys work on a row of the
-  screen.  Unlike GNU Emacs a continued row keeps its marker
-- New `toggle-word-wrap`: the rows of a line wrapped by
-  `line-wrap-mode` end after a blank, not in the middle of a word
-- `json-mode` and `dts-mode` indent by the braces and brackets on TAB,
-  RET and a closing brace.  In `dts-mode` the lines a value goes on
-  over are aligned under its first cell or string
-- `m4-mode`, `conf-mode` and `cmake-mode` turn on `auto-indent-mode`,
-  so RET keeps the indent
-- A file indented with spaces stays that way.  TAB and RET in the
-  modes that indent, and `indent-rigidly`, write spaces when the lines
-  around are indented with spaces only, and RET in `auto-indent-mode`
-  copies the indent of the line before.  They used to write a tab
-  where one fits.  It is still tabs where they are asked for: by
-  `indent_style = tab` in an `.editorconfig`, and in go and makefile
-  mode
+  screen.  Unlike GNU Emacs a continued row keeps its marker.  The
+  new `toggle-word-wrap` gives `line-wrap-mode` the same word wrap,
+  without the change to the keys
+- A file indented with spaces stays that way: TAB, RET and
+  `indent-rigidly` write spaces when the lines around are indented
+  with spaces only, where they used to write a tab.  Tabs are still
+  written where they are asked for, by `indent_style = tab` in an
+  `.editorconfig`, and in go and makefile mode
+- `json-mode` and `dts-mode` indent by the braces and brackets, and
+  `m4-mode`, `conf-mode` and `cmake-mode` keep the indent on RET
 - `--enable-size-optimizations` builds without PIE, which makes the
   binary a sixth smaller.  It is then not loaded at a random address
 
 ### Fixes
 
 - Fix #62: TAB and RET in `shell-script-mode` indent by the blocks of
-  the script: a level in after `then`, `do`, `else`, `{` and in a
-  `case`, and back out for `fi`, `done`, `esac` and `}`.  The text of a
-  here document is left alone.  TAB used to copy the indent of the
-  line before
+  the script, `if`, loops, `case` and `{ }`, and leave the text of a
+  here document alone.  TAB used to copy the indent of the line before
 - Fix #63: `)`, `]` and `}` could not be typed at a prompt, as in
   `query-replace`, without `C-q` first
 - A line that wraps onto more rows than the window has can be
@@ -888,6 +881,7 @@ set as Mg3a.
   - Fix missing initialization of stack variables
 
 [UNRELEASED]: https://github.com/troglobit/mg/compare/v5.0...HEAD
+[v5.1]:       https://github.com/troglobit/mg/compare/v5.0...v5.1
 [v5.0]:       https://github.com/troglobit/mg/compare/v4.8...v5.0
 [v4.8]:       https://github.com/troglobit/mg/compare/v4.7...v4.8
 [v4.7]:       https://github.com/troglobit/mg/compare/v4.6...v4.7

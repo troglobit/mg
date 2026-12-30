@@ -275,10 +275,11 @@ New features include, but are not limited to:
 
 * UTF-8 support: multibyte characters can be typed, displayed, and edited
   in UTF-8 locales, with double-width CJK taking two columns
-* Syntax highlighting in buffers with a language mode, `c`, `cmake`,
-  `conf`, `diff`, `git-commit`, `go`, `m4`, `makefile`, `markdown`,
-  `nroff`, `python`, `shell-script`, `yaml`, and `yang`, toggled with
-  `M-x font-lock-mode`.
+* Syntax highlighting in buffers with a language mode, `awk`, `c`,
+  `c++`, `cmake`, `conf`, `diff`, `dts`, `git-commit`, `gitattributes`,
+  `gitignore`, `go`, `json`, `kconfig`, `m4`, `makefile`, `markdown`,
+  `nroff`, `org`, `python`, `rst`, `shell-script`, `yaml`, and `yang`,
+  toggled with `M-x font-lock-mode`.
   The mode follows the file name, or the `#!` line, and sets the buffer
   up for it: hard tabs for makefiles and Go, spaces for python and YAML
 * `go-mode` runs the go tools: `C-c C-f` gofmt on the buffer, `C-c C-b`,
@@ -298,8 +299,10 @@ New features include, but are not limited to:
   formatted page, bold and underline included, `M-n` and `M-p` move by
   line of text, `C-c C-n` and `C-c C-p` by section, and `M-q` fills
   the text without touching the requests
-* `yang-mode` for YANG modules: TAB and RET indent by the braces, and
-  `M-q` fills a description
+* `yang-mode` for YANG modules, where `M-q` fills a description
+* `org-mode`, a limited one: fold sections, step through TODO and
+  DONE, tick check boxes and move subtrees
+* `hexl-mode` and `hexl-find-file`, to view and patch binary files
 * `compile` and `grep` run in the background, with the output colored
   and shown as it comes, and `q` closes the list
 * Project commands on `C-c p`: `C-c p c` runs `compile` from the root
@@ -319,18 +322,18 @@ New features include, but are not limited to:
   move between conflicts, `C-c ^ u`, `C-c ^ l` and `C-c ^ a` keep the
   upper text, the lower text, or both
 * Follow links, `C-c C-o` or control-click: Markdown links to files and
-  headings, URLs, and `file:line` anywhere, with `M-,` to go back
-* URLs in any buffer are links of the terminal, OSC 8
-* Bracketed paste: pasted text goes in as it is, not re-indented, as
-  one undo
+  headings, URLs, and `file:line` anywhere, with `M-,` to go back.
+  URLs in any buffer are also links of the terminal, OSC 8
 * Mouse: click to move, drag to mark, wheel to scroll
-* Clipboard: a kill also goes to the clipboard
-  of the terminal, with OSC 52, also from a remote session
+* Clipboard: a kill also goes to the clipboard of the terminal, with
+  OSC 52, also from a remote session.  Pasted text goes in as it is,
+  not re-indented, as one undo
 * `M-;` comments code out and back in, `comment-dwim`, with the comment
   syntax of the buffer's mode
 * Line wrap with `M-x line-wrap-mode`: a line too long for the window
-  continues on the rows below instead of being truncated at the edge
-* Soft word wrap for prose with `M-x visual-line-mode`
+  continues on the rows below instead of being truncated at the edge.
+  For prose `M-x visual-line-mode` also wraps at the blanks between
+  words and moves by row of the screen
 * Line numbers in a gutter with `M-x display-line-numbers-mode`
 * Buffer cycling with `C-x left` and `C-x right`, most recently used first
 * A minibuffer that edits like a buffer, the same keys for word and line
@@ -338,6 +341,9 @@ New features include, but are not limited to:
 * Ido mode: the `M-x`, buffer and file prompts match what you type as a
   substring and show the matches on the echo line, the arrow keys step
   through them, and file prompts walk directories
+* TAB and RET indent by the structure of the code in the `c`, `dts`,
+  `go`, `json`, `python`, `shell-script` and `yang` modes, with spaces
+  or tabs after the lines around
 * `C-x TAB` indents the marked lines together, `indent-rigidly`: a
   column at a time with the arrow keys, or a tab stop with TAB and
   Shift + arrow keys
@@ -349,34 +355,30 @@ New features include, but are not limited to:
 * `git-commit-mode` for COMMIT_EDITMSG and its siblings, with `C-c C-c`
   to finish the commit, `C-c C-k` to cancel it, and `C-c C-s` to sign off
 * Visual mark mode: the region between mark and dot is shown in reverse
-  video
-* Marking text with Shift + arrow keys, or a page at a time with
+  video.  Mark text with Shift + arrow keys, or a page at a time with
   Shift + PgUp/PgDn
+* Delete selection mode: typing over the marked region replaces it, and
+  DEL deletes it
 * IBM CUA cut, copy and paste, as in the Borland DOS editors:
   Shift-Delete, Ctrl-Insert and Shift-Insert, and Ctrl-Delete to kill
   a word
-* Delete selection mode: typing over the marked region replaces it, and
-  DEL deletes it
 * Auto revert mode: a file changed on disk is reloaded while the buffer
   has no unsaved edits, checked every five seconds, and tail mode to
   follow a growing log file like `tail -f`
-* Side by side windows with `C-x 3`, `split-window-horizontally`
-* Window movement with `M-arrow keys`, resize with `M-S-arrow keys`, and
-  `C-x +` to balance them
-* Smart Tab indent in: `c`, `dts`, `go`, `json`, `python`, and
-  `shell-script` modes
+* Side by side windows with `C-x 3`, `split-window-horizontally`.
+  Move between windows with `M-arrow keys`, resize with
+  `M-S-arrow keys`, and balance them with `C-x +`
 * A modeline naming the major mode, with `(row,col)` and
   `display-time-mode`
 * A secure mode, `-S`, and a single-file mode, `-s`, for use as the
   editor of a restricted shell
 * Checked saves, `mg -c 'sshd -t -f %s' file`: a save that the command
   rejects leaves the file untouched, and its errors go to `next-error`
-* Support for building without curses, using termios + escape seq.
-* Pick the file modes to build with `--with-modes`, or leave out syntax
-  highlighting with `--disable-syntax`, for a small editor
+* For a small editor: build without curses, using termios + escape
+  seq., pick the file modes to build with `--with-modes`, or leave
+  out syntax highlighting with `--disable-syntax`
 * Support for exhuberant/universal ctags `tags` file format
-* Built-in `*quick*` help using `C-h q`
-* Tutorial accessible using `C-h t`
+* Built-in `*quick*` help using `C-h q`, and a tutorial on `C-h t`
 * Support for Ctrl-cursor + Ctrl-Home/End and Ctrl-PgUp/PgDn
 * Support for `M-x no-tab-mode` and `M-x version`
 * Support for opening gzipped text files in read-only mode
