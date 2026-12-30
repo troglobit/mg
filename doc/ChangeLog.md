@@ -6,6 +6,12 @@ All relevant changes to the project are documented in this file.
 [UNRELEASED][]
 --------------
 
+### Changes
+
+- RET in `auto-indent-mode`, and `newline-and-indent`, write the new
+  indent in the tabs and spaces of the line before.  They used to
+  write tabs where one fits, also in a file indented with spaces
+
 ### Fixes
 
 - Fix #62: TAB and RET in `shell-script-mode` indent by the blocks of

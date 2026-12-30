@@ -13,6 +13,8 @@
 #include <signal.h>
 #include <stdio.h>
 
+#include <string.h>
+
 #include "def.h"
 
 /*
@@ -507,30 +509,36 @@ wscleanup(int f, int n)
 }
 
 /*
- * Insert a newline, then enough tabs and spaces to duplicate the indentation
- * of the previous line, respecting no-tab-mode and the buffer tab width.
- * Figure out the indentation of the current line.  Insert a newline by
- * calling the standard routine.  Insert the indentation by inserting the
- * right number of tabs and spaces.  Return TRUE if all ok.  Return FALSE if
- * one of the subcommands failed. Normally bound to "C-m".
+ * Insert a newline, then the indentation of the line left, in the
+ * tabs and spaces that line has it in.  A file indented with spaces
+ * stays that way, also where a tab would fit.  In no-tab-mode a tab
+ * becomes the spaces it is wide.  Return TRUE if all ok.  Return
+ * FALSE if one of the subcommands failed.  Normally bound to "C-m".
  */
 int
 lfindent(int f, int n)
 {
-	int	nicol;
-	int	s = TRUE;
+	int	 i, len, nicol;
+	int	 s = TRUE;
 
 	if (n < 0)
 		return (FALSE);
 
 	undo_boundary_enable(FFRAND, 0);
-	while (n--) {
-		nicol = lineindent(curwp->w_dotp, NULL);
+	while (n-- && s == TRUE) {
+		char	 ws[llength(curwp->w_dotp) + 1];
+
+		nicol = lineindent(curwp->w_dotp, &len);
+		if (len > 0)
+			memcpy(ws, ltext(curwp->w_dotp), len);
 		delwhite(FFRAND, 1);
-		if (lnewline() == FALSE || doindent(nicol) == FALSE) {
-			s = FALSE;
+		if ((s = lnewline()) != TRUE)
 			break;
-		}
+		if (curbp->b_flag & BFNOTAB)
+			s = doindent(nicol);
+		else
+			for (i = 0; i < len && s == TRUE; i++)
+				s = linsert(1, ws[i]);
 	}
 	undo_boundary_enable(FFRAND, 1);
 	return (s);

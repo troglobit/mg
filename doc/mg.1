@@ -2061,10 +2061,11 @@ Process a negative argument for keyboard-invoked functions.
 .It Ic newline
 Insert a newline into the current buffer.
 .It Ic newline-and-indent
-Insert a newline, then enough tabs and spaces to duplicate the indentation
-of the previous line, respecting
+Insert a newline, then the indentation of the previous line, in the
+tabs and spaces that line has it in.
+In
 .Ic no-tab-mode
-and the buffer tab width.
+a tab becomes the spaces it is wide.
 .It Ic next-history-element
 At a prompt, show the line entered after the one shown, or what was
 being typed once past the newest.
