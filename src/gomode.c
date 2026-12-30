@@ -210,16 +210,7 @@ go_verbatim(int o)
 static int
 go_brace(int f, int n)
 {
-	int	 bon, s;
-
-	if (n < 0)
-		return (FALSE);
-	bon = undo_boundary_enable(FFRAND, 0);
-	if ((s = showmatch(FFRAND, 1)) != FALSE &&
-	    !go_verbatim(curwp->w_doto - 1))
-		s = go_indent(FFRAND, n);
-	undo_boundary_enable(FFRAND, bon);
-	return (s);
+	return (n < 0 ? FALSE : indentinsert(go_indent));
 }
 
 /*
@@ -251,18 +242,11 @@ go_colon(int f, int n)
 static int
 go_lfindent(int f, int n)
 {
-	int	 bon, s;
-
 	if (n < 0)
 		return (FALSE);
 	if (syn_class(curbp, curwp->w_dotp, curwp->w_doto) == SYN_STRING)
 		return (enewline(FFRAND, n));
-	bon = undo_boundary_enable(FFRAND, 0);
-	deltrailwhite(FFRAND, 1);
-	if ((s = enewline(FFRAND, 1)) != FALSE)
-		s = go_indent(FFRAND, n);
-	undo_boundary_enable(FFRAND, bon);
-	return (s);
+	return (indentnewline(go_indent));
 }
 
 /*

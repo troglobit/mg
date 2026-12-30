@@ -273,18 +273,7 @@ yang_tab(int f, int n)
 static int
 yang_brace(int f, int n)
 {
-	int	 bon, c, s;
-
-	if (n < 0)
-		return (FALSE);
-	bon = undo_boundary_enable(FFRAND, 0);
-	if ((s = showmatch(FFRAND, 1)) != FALSE) {
-		c = syn_class(curbp, curwp->w_dotp, curwp->w_doto - 1);
-		if (c != SYN_STRING && c != SYN_COMMENT)
-			s = yang_indent(FFRAND, n);
-	}
-	undo_boundary_enable(FFRAND, bon);
-	return (s);
+	return (n < 0 ? FALSE : indentinsert(yang_indent));
 }
 
 /*
