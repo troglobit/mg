@@ -960,6 +960,12 @@ int		 indent(int, int);
 int		 setindent(int);
 int		 lineindent(const struct line *, int *);
 int		 prevlineindent(struct line **);
+void		 linecode(struct line *, char *);
+int		 bracketnet(struct line *, const char *, const char *,
+		     int *);
+int		 bracketindent(const char *, const char *);
+int		 indentnewline(PF);
+int		 indentinsert(PF);
 int		 forwdel(int, int);
 int		 backdel(int, int);
 int		 space_to_tabstop(int, int);

@@ -1349,7 +1349,12 @@ Toggle dts mode, for device tree sources.
 It selects the dts rules for syntax highlighting: node names, labels
 and the references to them, strings, numbers, comments, directives
 such as /dts-v1/, and the lines for the C preprocessor.
-The tab stop is set to 8 and RET keeps the indent of the line.
+The tab stop is set to 8.
+TAB, RET and a closing brace indent the line by the braces, and TAB
+every line in the region when the mark is active.
+A line after one that ends in a comma goes under the first cell or
+string of the value that goes on, and a line for the C preprocessor
+to the first column.
 Files named *.dts, *.dtsi, *.dtso, *.overlay and *.its get the mode
 automatically.
 .It Ic editorconfig-mode
@@ -1801,8 +1806,10 @@ Those are also what
 .Ic comment-region
 writes, which strict JSON does not allow.
 Enabling it also sets a two column indent step in spaces, the
-common convention, and turns on
-.Ic auto-indent-mode .
+common convention.
+TAB, RET and a closing bracket or brace indent the line by the
+brackets and braces, and TAB every line in the region when the mark
+is active.
 Files named *.json and *.jsonc get the mode automatically, as do
 files named *.cfg or *.conf, or for nothing in particular, whose text
 starts with a

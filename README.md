@@ -357,7 +357,8 @@ New features include, but are not limited to:
 * Side by side windows with `C-x 3`, `split-window-horizontally`
 * Window movement with `M-arrow keys`, resize with `M-S-arrow keys`, and
   `C-x +` to balance them
-* Smart Tab indent in: `c`, `go`, `python`, and `shell-script` modes
+* Smart Tab indent in: `c`, `dts`, `go`, `json`, `python`, and
+  `shell-script` modes
 * A modeline naming the major mode, with `(row,col)` and
   `display-time-mode`
 * A secure mode, `-S`, and a single-file mode, `-s`, for use as the

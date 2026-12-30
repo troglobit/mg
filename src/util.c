@@ -593,6 +593,119 @@ prevlineindent(struct line **lpp)
 }
 
 /*
+ * Copy the text of lp to buf, which has room for it, with a blank for
+ * each byte of a comment and a quote for each byte of a string or of
+ * anything else the syntax rules color.  What is left is the code of
+ * the line, where a bracket is a bracket.  The line is read by
+ * itself, without looking for a comment left open above it, since
+ * that takes a scan from the top of the buffer.
+ */
+void
+linecode(struct line *lp, char *buf)
+{
+	const struct syntax	*sy = syntax_lookup(curbp);
+	char	 attr[llength(lp) + 1];
+	int	 i;
+
+	memset(attr, SYN_NONE, sizeof(attr));
+	if (sy != NULL)
+		(void)syn_parse(sy, lp, 0, attr);
+	for (i = 0; i < llength(lp); i++)
+		buf[i] = attr[i] == SYN_COMMENT ? ' ' :
+		    attr[i] != SYN_NONE ? '"' : lgetc(lp, i);
+}
+
+/*
+ * How many of the brackets in open the line leaves open, less the
+ * ones in close it closes.  A closing bracket that leads the line is
+ * not counted: it moves the line itself, and *lead, when given, is
+ * set for it.
+ */
+int
+bracketnet(struct line *lp, const char *open, const char *close, int *lead)
+{
+	char	 code[llength(lp) + 1];
+	int	 first = TRUE, i, net = 0;
+
+	if (lead != NULL)
+		*lead = FALSE;
+	linecode(lp, code);
+	for (i = 0; i < llength(lp); i++) {
+		/* strchr() finds a NUL byte in any string */
+		if (code[i] == ' ' || code[i] == '\t' || code[i] == '\0')
+			continue;
+		if (strchr(close, code[i]) != NULL) {
+			if (!first)
+				net--;
+			else if (lead != NULL)
+				*lead = TRUE;
+			continue;
+		}
+		first = FALSE;
+		if (strchr(open, code[i]) != NULL)
+			net++;
+	}
+	return (net);
+}
+
+/*
+ * The natural indent of the current line in a language that nests by
+ * the brackets in open and close: the indent of the previous
+ * non-blank line, a level in for each bracket that line leaves open,
+ * and a level out when this line begins by closing one.
+ */
+int
+bracketindent(const char *open, const char *close)
+{
+	struct line	*lp;
+	int	 col, lead;
+
+	col = prevlineindent(&lp);
+	if (lp != curbp->b_headp)
+		col += bracketnet(lp, open, close, NULL) * curbp->b_tabw;
+	(void)bracketnet(curwp->w_dotp, open, close, &lead);
+	if (lead)
+		col -= curbp->b_tabw;
+	return (col < 0 ? 0 : col);
+}
+
+/*
+ * Newline, then indent the new line with fn, as one undo record.
+ * The trailing blanks of the line left behind go.
+ */
+int
+indentnewline(PF fn)
+{
+	int	 bon, s;
+
+	bon = undo_boundary_enable(FFRAND, 0);
+	deltrailwhite(FFRAND, 1);
+	if ((s = enewline(FFRAND, 1)) != FALSE)
+		s = fn(FFRAND, 1);
+	undo_boundary_enable(FFRAND, bon);
+	return (s);
+}
+
+/*
+ * Insert the closing bracket that was typed and indent its line with
+ * fn, unless the bracket is text, in a string or a comment.
+ */
+int
+indentinsert(PF fn)
+{
+	int	 bon, c, s;
+
+	bon = undo_boundary_enable(FFRAND, 0);
+	if ((s = showmatch(FFRAND, 1)) != FALSE) {
+		c = syn_class(curbp, curwp->w_dotp, curwp->w_doto - 1);
+		if (c != SYN_STRING && c != SYN_COMMENT)
+			s = fn(FFRAND, 1);
+	}
+	undo_boundary_enable(FFRAND, bon);
+	return (s);
+}
+
+/*
  * Indent the current line. Delete existing leading whitespace,
  * and use tabs/spaces to achieve correct indentation. Try
  * to leave dot where it started.
