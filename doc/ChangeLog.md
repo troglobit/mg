@@ -8,6 +8,11 @@ All relevant changes to the project are documented in this file.
 
 ### Fixes
 
+- Fix #62: TAB and RET in `shell-script-mode` indent by the blocks of
+  the script: a level in after `then`, `do`, `else`, `{` and in a
+  `case`, and back out for `fi`, `done`, `esac` and `}`.  The text of a
+  here document is left alone.  TAB used to copy the indent of the
+  line before
 - Fix #63: `)`, `]` and `}` could not be typed at a prompt, as in
   `query-replace`, without `C-q` first
 

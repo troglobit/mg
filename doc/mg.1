@@ -2624,13 +2624,20 @@ The prompt and the output buffer work as for
 Toggle shell script mode, which selects the shell rules for syntax
 highlighting: comments, strings, keywords, built-in commands, and
 variable references.
-Enabling it also sets the tab width to eight, turns off
+Enabling it also sets the tab width to eight and turns off
 .Ic no-tab-mode ,
-since here documents with <<- only strip real tabs, and enables the
-indent mode so RET keeps the indentation of continuation lines.
-TAB indents the line like the previous non-blank line, or every line
-in the region when the mark is active; on a blank line it inserts a
-real tab, for here documents.
+since here documents with <<- only strip real tabs.
+TAB indents the line by the blocks of the script, or every line in the
+region when the mark is active: a level in after then, do, else, an
+opening brace or parenthesis and in a case, and a level out for fi,
+done, esac and what closes the brace or parenthesis.
+Pressing TAB again adds a level, as does TAB on a blank line that is
+already indented, for a continuation line.
+RET indents the new line the same way, after moving the line it leaves
+out a level when that line begins with fi, done or another word that
+closes a block.
+The text of a here document is left alone: TAB inserts a tab there,
+and RET keeps the indent of the line before.
 Files named *.sh, *.bash, *.ksh, *.zsh, shell rc files such as
 \&.bashrc, .profile, and .zshrc, and files whose first line is a #!
 naming a Bourne compatible shell, get the mode automatically.
