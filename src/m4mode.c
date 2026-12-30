@@ -2,7 +2,8 @@
 
 /*
  * m4 mode, for configure.ac and the other autoconf and m4 sources.
- * Tags the buffer so that syntax highlighting picks the m4 rules.
+ * Tags the buffer so that syntax highlighting picks the m4 rules,
+ * and RET keeps the indent.
  */
 
 #include <signal.h>
@@ -30,6 +31,13 @@ static struct KEYMAPE (1) m4modemap = {
 static int
 m4mode(int f, int n)
 {
+	/*
+	 * RET keeps the indent, of a nested macro call and of the
+	 * shell code between them alike.  Before the mode is added,
+	 * see yamlmode().
+	 */
+	if (!buf_hasmode(curbp, "m4") && ((f & FFARG) == 0 || n > 0))
+		(void)indentmode(FFARG, 1);
 	return (changemode(f, n, "m4"));
 }
 

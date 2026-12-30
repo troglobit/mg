@@ -1096,7 +1096,8 @@ resources, [section] headers, the key of a key = value pair, quoted
 strings, numbers, and words like yes, no and off.
 Enabling it also sets the tab width to eight, which is what
 .Pa /etc
-is written for.
+is written for, and turns on
+.Ic auto-indent-mode .
 Files named *.conf, *.cf, *.cfg, *.ini and *.toml get the mode
 automatically, as do systemd units, .desktop entries, fstab,
 ssh_config, sshd_config, ~/.ssh/config, ~/.gitconfig, .gitmodules, ~/.editorconfig,
@@ -1943,6 +1944,8 @@ m4_ macro, the shell keywords of the code between them, strings, and
 $variable and @VAR@ references.
 .Ic comment-dwim
 uses dnl.
+Enabling it also turns on
+.Ic auto-indent-mode .
 Files named configure.ac, configure.in and *.m4 get the mode
 automatically.
 .It Ic make-backup-files

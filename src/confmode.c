@@ -4,7 +4,8 @@
  * Configuration file mode.  Tags the buffer so that syntax
  * highlighting picks the conf rules, which cover the shapes the
  * ini and rc dialects share: [section] headers, keys, comments
- * started by # or ;, and quoted strings and numbers in values.
+ * started by # or ;, and quoted strings and numbers in values.  RET
+ * keeps the indent.
  */
 
 #include <signal.h>
@@ -32,16 +33,16 @@ static struct KEYMAPE (1) confmodemap = {
 static int
 confmode(int f, int n)
 {
-	int	 s;
-
-	if ((s = changemode(f, n, "conf")) != TRUE)
-		return (s);
-	if (!buf_hasmode(curbp, "conf"))
-		return (TRUE);	/* mode was toggled off */
-
-	/* /etc is written for the traditional tab stop */
-	modetabw(8);
-	return (TRUE);
+	/*
+	 * /etc is written for the traditional tab stop, and RET
+	 * keeps the indent, for the dialects that have one.  Before
+	 * the mode is added, see yamlmode().
+	 */
+	if (!buf_hasmode(curbp, "conf") && ((f & FFARG) == 0 || n > 0)) {
+		modetabw(8);
+		(void)indentmode(FFARG, 1);
+	}
+	return (changemode(f, n, "conf"));
 }
 
 void
