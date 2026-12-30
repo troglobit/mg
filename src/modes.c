@@ -56,7 +56,7 @@ buf_major(struct buffer *bp)
  * Set, clear, or toggle a buffer flag, on the defaults while the
  * startup file is being read and on the current buffer otherwise.
  */
-static void
+void
 modeflag(int bit, int on)
 {
 	int	 flag = inrc ? defb_flag : curbp->b_flag;

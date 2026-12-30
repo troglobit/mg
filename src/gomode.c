@@ -568,6 +568,7 @@ gomode(int f, int n)
 
 	/* gofmt indents with tabs, shown eight wide */
 	modetabw(8);
+	modeflag(BFHARDTAB, 1);
 	return (notabmode(FFARG, 0));
 }
 

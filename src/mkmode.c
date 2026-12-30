@@ -39,6 +39,7 @@ mkmode(int f, int n)
 		return (TRUE);	/* mode was toggled off */
 
 	modetabw(8);
+	modeflag(BFHARDTAB, 1);
 	return (notabmode(FFARG, 0));
 }
 

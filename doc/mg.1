@@ -2122,6 +2122,10 @@ In this mode, spaces are inserted rather than tabs.
 Without it the commands that indent a line write tabs, unless the
 lines around it are indented with spaces only: the nearest line with
 an indent of a tab stop or more decides.
+It is always tabs where they were asked for: by indent_style = tab
+in an
+.Pa .editorconfig ,
+and in go and makefile mode.
 This can be set globally with
 .Ic set-default-mode .
 Naming it in the startup file does the same, since there is no buffer

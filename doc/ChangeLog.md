@@ -17,7 +17,9 @@ All relevant changes to the project are documented in this file.
   modes that indent, and `indent-rigidly`, write spaces when the lines
   around are indented with spaces only, and RET in `auto-indent-mode`
   copies the indent of the line before.  They used to write a tab
-  where one fits
+  where one fits.  It is still tabs where they are asked for: by
+  `indent_style = tab` in an `.editorconfig`, and in go and makefile
+  mode
 
 ### Fixes
 

@@ -712,7 +712,8 @@ indentinsert(PF fn)
  * Whether the text around dot is indented with spaces where a tab
  * fits.  The nearest line with an indent of a tab stop or more tells:
  * the lines above first, then the ones below.  A narrower indent is
- * spaces in either style.
+ * spaces in either style.  Never where tabs were asked for by name,
+ * by an .editorconfig or a mode whose language wants them.
  */
 static int
 spaceindented(void)
@@ -720,6 +721,8 @@ spaceindented(void)
 	struct line	*lp;
 	int	 back, i, n;
 
+	if (curbp->b_flag & BFHARDTAB)
+		return (FALSE);
 	for (back = 1; back >= 0; back--) {
 		lp = curwp->w_dotp;
 		for (n = 0; n < INDENT_LOOK; n++) {

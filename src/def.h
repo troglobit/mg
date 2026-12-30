@@ -413,7 +413,7 @@ struct buffer {
 	int		 b_marko;	/* ditto for the "mark"		 */
 	short		 b_nmodes;	/* number of non-fundamental modes */
 	char		 b_nwnd;	/* Count of windows on buffer	 */
-	char		 b_flag;	/* Flags			 */
+	int		 b_flag;	/* Flags			 */
 	char		 b_fname[NFILEN]; /* File name			 */
 	char		 b_cwd[NFILEN]; /* working directory		 */
 	char		*b_nlseq;	/* Newline sequence of chars	 */
@@ -447,6 +447,7 @@ struct buffer {
 #define BFDIRTY     0x20		/* Buffer was modified elsewhere */
 #define BFIGNDIRTY  0x40		/* Ignore modifications 	 */
 #define BFDIREDDEL  0x80		/* Dired has a deleted 'D' file	 */
+#define BFHARDTAB   0x100		/* Tabs were asked for, by name	 */
 /*
  * This structure holds information about recent actions for the Undo command.
  */
@@ -1182,6 +1183,7 @@ int		 linummode(int, int);
 int		 changemode(int, int, char *);
 struct maps_s	*buf_major(struct buffer *);
 void		 modetabw(int);
+void		 modeflag(int, int);
 void		 modefillcol(int);
 int		 notabmode(int, int);
 int		 overwrite_mode(int, int);

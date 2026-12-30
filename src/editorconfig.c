@@ -255,8 +255,10 @@ ec_apply(const char *fname)
 
 	size = prop[EC_SIZE] > 0 ? prop[EC_SIZE] : 0;
 	tabw = prop[EC_TABW] > 0 ? prop[EC_TABW] : 0;
-	if (prop[EC_STYLE] == EC_SPACE || prop[EC_STYLE] == EC_TAB)
+	if (prop[EC_STYLE] == EC_SPACE || prop[EC_STYLE] == EC_TAB) {
 		(void)notabmode(FFARG, prop[EC_STYLE] == EC_SPACE);
+		modeflag(BFHARDTAB, prop[EC_STYLE] == EC_TAB);
+	}
 	if (prop[EC_STYLE] == EC_SPACE)
 		width = size ? size : tabw;
 	else

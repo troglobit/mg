@@ -580,7 +580,7 @@ int
 transposepara(int f, int n)
 {
 	int	i = 0, status;
-	char	flg;
+	int	flg;
 
 	if (n == 0)
 		return (TRUE);
