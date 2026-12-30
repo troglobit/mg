@@ -174,7 +174,7 @@ shiftmove(int (*move)(int, int), int f, int n)
 		thisflag |= CFSHIFT;
 	} else if (lastflag & CFSHIFT)
 		thisflag |= CFSHIFT;
-	return (move(f, n));
+	return (visualremap(move)(f, n));
 }
 
 static int

@@ -166,12 +166,25 @@ inmode(struct mgwin *wp, struct maps_s **m, const char *name)
 	return (0);
 }
 
+/* Whether the buffer shown in wp is in visual line mode. */
+static int
+visual(struct mgwin *wp)
+{
+	static struct maps_s	*visualmode = NULL;
+
+	return (inmode(wp, &visualmode, "visual-line"));
+}
+
+/*
+ * Whether wp wraps a line too long for it onto the rows below, as
+ * line wrap mode and visual line mode both do.
+ */
 static int
 wrapped(struct mgwin *wp)
 {
 	static struct maps_s	*wrapmode = NULL;
 
-	return (inmode(wp, &wrapmode, "wrap"));
+	return (inmode(wp, &wrapmode, "wrap") || visual(wp));
 }
 
 /*
@@ -181,7 +194,7 @@ wrapped(struct mgwin *wp)
 static int
 wordwrapped(struct mgwin *wp)
 {
-	return ((wp->w_bufp->b_flag & BFWORDWRAP) != 0);
+	return ((wp->w_bufp->b_flag & BFWORDWRAP) != 0 || visual(wp));
 }
 
 /*

@@ -604,6 +604,7 @@ mgwrap(PF funct, int f, int n)
 {
 	static	 PF ofp;
 
+	funct = visualremap(funct);
 	if (funct != rescan &&
 	    funct != negative_argument &&
 	    funct != digit_argument &&

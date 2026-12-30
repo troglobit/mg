@@ -51,6 +51,10 @@ static struct funmap functnames[] = {
 	{fillmode, "auto-fill-mode", 0, NULL},
 	{wrapmode, "line-wrap-mode", 0, NULL},
 	{wordwrap, "toggle-word-wrap", 0, NULL},
+	{visuallinemode, "visual-line-mode", 0, NULL},
+	{visbol, "beginning-of-visual-line", 1, NULL},
+	{viseol, "end-of-visual-line", 1, NULL},
+	{viskill, "kill-visual-line", 1, NULL},
 	{indentmode, "auto-indent-mode", 0, NULL},
 #ifdef ENABLE_AUTOREVERT
 	{autorevertmode, "auto-revert-mode", 0, NULL},

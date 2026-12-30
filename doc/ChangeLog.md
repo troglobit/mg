@@ -8,7 +8,11 @@ All relevant changes to the project are documented in this file.
 
 ### Changes
 
-- New `toggle-word-wrap`, issue #61: the rows of a line wrapped by
+- New `visual-line-mode`, issue #61, for prose written as one long
+  line a paragraph: lines wrap at the blanks between words, and `C-a`,
+  `C-e` and `C-k` work on a row of the screen.  Unlike GNU Emacs a
+  continued row keeps its marker
+- New `toggle-word-wrap`: the rows of a line wrapped by
   `line-wrap-mode` end after a blank, not in the middle of a word
 - `json-mode` and `dts-mode` indent by the braces and brackets on TAB,
   RET and a closing brace.  In `dts-mode` the lines a value goes on

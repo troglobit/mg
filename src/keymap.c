@@ -671,6 +671,18 @@ static struct KEYMAPE (1) wrapmap = {
 	}
 };
 
+static struct KEYMAPE (1) visualmap = {
+	0,
+	1,		/* 1 to avoid 0 sized array */
+	rescan,
+	{
+		/* no keys of its own, see visualremap() */
+		{
+			(KCHAR)0, (KCHAR)0, NULL, NULL
+		}
+	}
+};
+
 static struct KEYMAPE (1) linummap = {
 	0,
 	1,		/* 1 to avoid 0 sized array */
@@ -744,6 +756,7 @@ static struct maps_s map_table[] = {
 #ifdef ENABLE_AUTOREVERT
 	{ .p_map = (KEYMAP *)&tailmap, .p_name = "tail", .p_minor = 1 },
 #endif
+	{ .p_map = (KEYMAP *)&visualmap, .p_name = "visual-line", .p_minor = 1 },
 	{ .p_map = (KEYMAP *)&wrapmap, .p_name = "wrap", .p_minor = 1 },
 	{ .p_map = (KEYMAP *)&metamap, .p_name = "esc prefix" },
 	{ .p_map = (KEYMAP *)&cXmap, .p_name = "c-x prefix" },

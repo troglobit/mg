@@ -325,6 +325,7 @@ New features include, but are not limited to:
   syntax of the buffer's mode
 * Line wrap with `M-x line-wrap-mode`: a line too long for the window
   continues on the rows below instead of being truncated at the edge
+* Soft word wrap for prose with `M-x visual-line-mode`
 * Line numbers in a gutter with `M-x display-line-numbers-mode`
 * Buffer cycling with `C-x left` and `C-x right`, most recently used first
 * A minibuffer that edits like a buffer, the same keys for word and line

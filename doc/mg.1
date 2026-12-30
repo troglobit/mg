@@ -1006,6 +1006,11 @@ If set, keep mark's position, otherwise set at current position.
 A numeric argument
 .Va n
 will move n/10th of the way from the top.
+.It Ic beginning-of-visual-line
+Move cursor to the beginning of the row it is on, of a line that
+continues over several.
+What C-a runs in
+.Ic visual-line-mode .
 .It Ic beginning-of-line
 Move cursor to the beginning of the line.
 .It Ic blink-and-insert
@@ -1388,6 +1393,11 @@ If set, keep mark's position, otherwise set at current position.
 A numeric argument
 .Va n
 will move n/10th of the way from the end.
+.It Ic end-of-visual-line
+Move cursor to the end of the row it is on, of a line that continues
+over several.
+What C-e runs in
+.Ic visual-line-mode .
 .It Ic end-of-line
 Move cursor to the end of the line.
 .It Ic end-or-call-last-kbd-macro
@@ -1874,6 +1884,14 @@ which
 runs as well until the next ordinary kill.
 A line that ends inside the rectangle gives a row padded with spaces,
 as does a tab or a wide character crossing an edge.
+.It Ic kill-visual-line
+Kill to the end of the row the cursor is on, with the blank the row
+ends in.
+On the last row of a line, and with an argument, it does what
+.Ic kill-line
+does.
+What C-k runs in
+.Ic visual-line-mode .
 .It Ic kill-region
 Kill the currently defined region.
 .It Ic kill-sentence
@@ -2912,6 +2930,30 @@ which
 closes.
 .It Ic vc-root-diff
 Show how the whole repository differs from its last commit.
+.It Ic visual-line-mode
+Toggle visual line mode, for prose: a paragraph written as one long
+line is shown, and edited, as the rows it takes in the window.
+A line too long for the window continues on the rows below, as in
+.Ic line-wrap-mode ,
+and a row ends after a blank, as with
+.Ic toggle-word-wrap .
+A continued row ends with the same marker.
+The keys for a line work on a row instead, on whatever keys they are
+bound to: C-a runs
+.Ic beginning-of-visual-line ,
+C-e
+.Ic end-of-visual-line
+and C-k
+.Ic kill-visual-line .
+Nothing is changed in the file, unlike with
+.Ic auto-fill-mode .
+The mode belongs to the buffer.
+Naming it in the startup file turns it on for the buffers made after
+that, and
+.Ic auto-execute
+for the files of a kind:
+.Pp
+.Dl auto-execute *.md visual-line-mode
 .It Ic visible-bell
 Toggle the visible bell.
 If this toggle is on, the modeline will flash.

@@ -248,6 +248,16 @@ wrapmode(int f, int n)
 }
 
 /*
+ * Wrap the long lines at the blanks between words, and let the keys
+ * for a line work on a row of the screen, see visual.c.
+ */
+int
+visuallinemode(int f, int n)
+{
+	return (reframemode(f, n, "visual-line"));
+}
+
+/*
  * Break the rows of a wrapped line after a blank, where it has one,
  * and not in the middle of a word.  A setting of the buffer, for the
  * modes that wrap: line-wrap-mode leaves it off.

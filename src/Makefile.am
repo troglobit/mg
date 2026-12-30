@@ -15,7 +15,7 @@ mg_SOURCES       = autosave.c basic.c bell.c buffer.c check.c cinfo.c conflict.c
 		   paragraph.c rect.c region.c register.c search.c spawn.c	\
 		   tty.c ttyio.c ttykbd.c					\
 		   ttydef.h undo.c utf8.c util.c version.c window.c word.c	\
-		   yank.c							\
+		   visual.c yank.c						\
 		   chrdef.h def.h funmap.h kbd.h key.h macro.h pathnames.h
 mg_SOURCES      += queue.h tree.h
 mg_SOURCES      += extensions.c

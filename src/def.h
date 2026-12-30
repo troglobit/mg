@@ -1185,6 +1185,13 @@ int		 buf_hasmode(struct buffer *, const char *);
 int		 fillmode(int, int);
 int		 wrapmode(int, int);
 int		 wordwrap(int, int);
+int		 visuallinemode(int, int);
+
+/* visual.c */
+int		 visbol(int, int);
+int		 viseol(int, int);
+int		 viskill(int, int);
+PF		 visualremap(PF);
 int		 linummode(int, int);
 int		 changemode(int, int, char *);
 struct maps_s	*buf_major(struct buffer *);
