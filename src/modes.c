@@ -213,6 +213,17 @@ fillmode(int f, int n)
 	return (changemode(f, n, "fill"));
 }
 
+/* Frame and draw anew the windows that show the current buffer. */
+static void
+reframe(void)
+{
+	struct mgwin	*wp;
+
+	for (wp = wheadp; wp != NULL; wp = wp->w_wndp)
+		if (wp->w_bufp == curbp)
+			wp->w_rflag |= WFFRAME | WFFULL;
+}
+
 /*
  * Toggle a mode that changes how much text fits in a window, so the
  * windows showing the buffer must be framed again.
@@ -220,13 +231,9 @@ fillmode(int f, int n)
 static int
 reframemode(int f, int n, char *name)
 {
-	struct mgwin	*wp;
-
 	if (changemode(f, n, name) != TRUE)
 		return (FALSE);
-	for (wp = wheadp; wp != NULL; wp = wp->w_wndp)
-		if (wp->w_bufp == curbp)
-			wp->w_rflag |= WFFRAME | WFFULL;
+	reframe();
 	return (TRUE);
 }
 
@@ -238,6 +245,23 @@ int
 wrapmode(int f, int n)
 {
 	return (reframemode(f, n, "wrap"));
+}
+
+/*
+ * Break the rows of a wrapped line after a blank, where it has one,
+ * and not in the middle of a word.  A setting of the buffer, for the
+ * modes that wrap: line-wrap-mode leaves it off.
+ */
+int
+wordwrap(int f, int n)
+{
+	modeflag(BFWORDWRAP, (f & FFARG) ? n > 0 : -1);
+	if (inrc)
+		return (TRUE);
+	reframe();
+	ewprintf("Word wrap %sabled", (curbp->b_flag & BFWORDWRAP) ?
+	    "en" : "dis");
+	return (TRUE);
 }
 
 /*

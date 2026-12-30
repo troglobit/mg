@@ -175,6 +175,16 @@ wrapped(struct mgwin *wp)
 }
 
 /*
+ * Whether a wrapping window breaks its rows after a blank, where
+ * there is one, and not in the middle of a word.
+ */
+static int
+wordwrapped(struct mgwin *wp)
+{
+	return ((wp->w_bufp->b_flag & BFWORDWRAP) != 0);
+}
+
+/*
  * Columns the line numbers take at the left of wp, two digits and a
  * space at least: none when the buffer is not in linum mode, or the
  * window is too narrow to keep any text beside them.
@@ -259,41 +269,100 @@ vtedge(void)
 }
 
 /*
+ * Where the row of lp that starts at offset start ends in wp: the
+ * offset the next row starts at, or the length of the line when the
+ * row holds the rest of it.  A character that does not fit moves to
+ * the next row whole, the way the writers place it; dividing the
+ * width would put double-width text a row out.  With word wrap the
+ * row ends after its last blank, when it has one: a word longer than
+ * the row is cut at the edge all the same.
+ */
+int
+rowend(struct line *lp, struct mgwin *wp, int start)
+{
+	int	 brk = start, c = 0, i, len, usable, w, word;
+
+	if (!wrapped(wp))
+		return (llength(lp));
+	usable = vtusable(textcols(wp));
+	word = wordwrapped(wp);
+	for (i = start; i < llength(lp); i += len) {
+		w = charcols(lp, i, c, wp->w_bufp->b_tabw, &len);
+		/* a character wider than the row has it to itself */
+		if (c + w > usable && i > start)
+			return (brk > start ? brk : i);
+		c += w;
+		if (word && (lgetc(lp, i) == ' ' || lgetc(lp, i) == '\t'))
+			brk = i + len;
+	}
+	return (llength(lp));
+}
+
+/*
+ * The offset the row of lp that shows offset o starts at.  Dot
+ * sitting where a row ran out belongs at the start of the next one,
+ * where the character it precedes is drawn.
+ */
+int
+rowstart(struct line *lp, struct mgwin *wp, int o)
+{
+	int	 end, start = 0;
+
+	while ((end = rowend(lp, wp, start)) < llength(lp) && end <= o)
+		start = end;
+	return (start);
+}
+
+/*
+ * The column offset o is drawn at in the row that starts at start.
+ */
+int
+rowcol(struct line *lp, struct mgwin *wp, int start, int o)
+{
+	int	 c = 0, i, len;
+
+	for (i = start; i < o && i < llength(lp); i += len)
+		c += charcols(lp, i, c, wp->w_bufp->b_tabw, &len);
+	return (c);
+}
+
+/*
+ * The offset drawn at column col of the row that starts at start.
+ * Past the text of the row that is its last character, or the end
+ * of the line on the last row.
+ */
+int
+rowbyte(struct line *lp, struct mgwin *wp, int start, int col)
+{
+	int	 c = 0, end, i, len, off = start;
+
+	end = rowend(lp, wp, start);
+	for (i = start; i < end; i += len) {
+		c += charcols(lp, i, c, wp->w_bufp->b_tabw, &len);
+		if (c > col)
+			return (i);
+		off = i;
+	}
+	return (end < llength(lp) ? off : end);
+}
+
+/*
  * Where offset o of lp falls once wrapped in wp, its column through
  * col.  Returns the row, counting from one, so the length of the line
- * gives the rows it takes.  A character that does not fit moves to the
- * next row whole, the way the writers place it; dividing the width
- * would put double-width text a row out.
+ * gives the rows it takes.  At the end of a line the column kept for
+ * the marker is free, since the last row carries none.
  */
 static int
 wraprows(struct line *lp, struct mgwin *wp, int o, int *col)
 {
-	int	 c, i, len, rows, usable, w;
+	int	 end, rows = 1, start = 0;
 
-	usable = vtusable(textcols(wp));
-	rows = 1;
-	c = 0;
-	for (i = 0; i < o && i < llength(lp); i += len) {
-		w = charcols(lp, i, c, wp->w_bufp->b_tabw, &len);
-		if (c + w > usable) {
-			rows++;
-			c = 0;
-		}
-		c += w;
+	while ((end = rowend(lp, wp, start)) < llength(lp) && end <= o) {
+		start = end;
+		rows++;
 	}
-	/*
-	 * Dot sitting where the row ran out belongs at the start of the
-	 * next one, where the character it precedes is drawn.  At the
-	 * end of a line there is no such character, and the column kept
-	 * for the marker is free, since the last row carries none.
-	 */
-	if (col != NULL) {
-		if (c >= usable && o < llength(lp)) {
-			rows++;
-			c = 0;
-		}
-		*col = c;
-	}
+	if (col != NULL)
+		*col = rowcol(lp, wp, start, o);
 	return (rows);
 }
 
@@ -336,7 +405,7 @@ int
 winpos(struct mgwin *wp, int row, int col, struct line **lpp)
 {
 	struct line	*lp = wp->w_linep;
-	int	 c, i, len, off, r, usable, w;
+	int	 i, off, r;
 
 	row -= wp->w_toprow;
 	while (lforw(lp) != wp->w_bufp->b_headp &&
@@ -354,21 +423,11 @@ winpos(struct mgwin *wp, int row, int col, struct line **lpp)
 		return (row > 0 ? llength(lp) :
 		    colbyte(lp, col, wp->w_bufp->b_tabw, NULL));
 	}
-	/* the rows as wraprows() lays them out */
-	usable = vtusable(textcols(wp));
-	r = c = off = 0;
-	for (i = 0; i < llength(lp); i += len) {
-		w = charcols(lp, i, c, wp->w_bufp->b_tabw, &len);
-		if (c + w > usable) {
-			r++;
-			c = 0;
-		}
-		if (r > row || (r == row && c > col))
-			return (off);
+	/* the row of the line that was hit, its last one when below it */
+	for (off = 0; row > 0 && (i = rowend(lp, wp, off)) < llength(lp);
+	    row--)
 		off = i;
-		c += w;
-	}
-	return (r > row || (r == row && c > col) ? off : llength(lp));
+	return (row > 0 ? llength(lp) : rowbyte(lp, wp, off, col));
 }
 
 /*
@@ -1119,11 +1178,21 @@ void
 vtputl(struct line *lp, struct mgwin *wp, int s, int e)
 {
 	char	*attr, *match;
-	int	 c, cp, i, len;
+	int	 c, cp, i, len, next;
 
 	attr = synline(lp);
 	match = matchline(lp, wp);
+	/* with word wrap a row ends before the edge, where rowend() says */
+	next = vtwrap && wordwrapped(wp) ? rowend(lp, wp, 0) : llength(lp);
 	for (i = 0; i < llength(lp); ++i) {
+		if (i == next) {
+			vtattr = 0;
+			while (vtcol < vtedge())
+				vscreen[vtrow]->v_text[vtcol++] = ' ';
+			if (!vtnextrow())
+				vtcol = vtright;
+			next = rowend(lp, wp, i);
+		}
 		vtattr = cellattr(i, s, e, attr, match);
 		c = lgetc(lp, i);
 		if (c >= 0x80 && (cp = utf8_get(lp, i, &len)) != -1) {

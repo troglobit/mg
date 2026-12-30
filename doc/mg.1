@@ -1908,6 +1908,9 @@ count the rows a wrapped line takes, so a page keeps its two-row
 overlap.
 The top of the window is always the start of a line: one too long to
 fit in what is left of the page stays on screen for the next one.
+A row ends at the edge of the window, also in the middle of a word;
+.Ic toggle-word-wrap
+makes it end after a blank.
 Can be set globally with
 .Ic set-default-mode .
 Naming it in the startup file does the same, since there is no buffer
@@ -2801,6 +2804,16 @@ Toggle the read-only flag on the current buffer.
 Toggle the read-only flag on all non-ephemeral buffers.
 A simple toggle that switches a global read-only flag either on
 or off.
+.It Ic toggle-word-wrap
+Toggle word wrap in the current buffer.
+With it, a line that
+.Ic line-wrap-mode
+continues on the rows below is broken after a blank, where the row
+has one, and not in the middle of a word.
+A word longer than the row is still cut at the edge.
+It does nothing by itself: the buffer must be in a mode that wraps.
+Naming it in the startup file turns it on for the buffers made after
+that.
 .It Ic transpose-chars
 Transpose the two characters in front of and under dot,
 then move forward one character.

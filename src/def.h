@@ -448,6 +448,7 @@ struct buffer {
 #define BFIGNDIRTY  0x40		/* Ignore modifications 	 */
 #define BFDIREDDEL  0x80		/* Dired has a deleted 'D' file	 */
 #define BFHARDTAB   0x100		/* Tabs were asked for, by name	 */
+#define BFWORDWRAP  0x200		/* Wrapped rows break at blanks	 */
 /*
  * This structure holds information about recent actions for the Undo command.
  */
@@ -667,6 +668,10 @@ typedef int	(*matchfn)(struct line *, int, int *, int *);
 void		 searchhl(matchfn, struct line *, int, int);
 int		 searchhltoggle(int, int);
 int		 linerows(struct line *, struct mgwin *);
+int		 rowend(struct line *, struct mgwin *, int);
+int		 rowstart(struct line *, struct mgwin *, int);
+int		 rowcol(struct line *, struct mgwin *, int, int);
+int		 rowbyte(struct line *, struct mgwin *, int, int);
 struct line	*winrowline(struct mgwin *, int);
 int		 winpos(struct mgwin *, int, int, struct line **);
 int		 winshows(struct mgwin *, struct line *);
@@ -1179,6 +1184,7 @@ int		 indentmode(int, int);
 int		 buf_hasmode(struct buffer *, const char *);
 int		 fillmode(int, int);
 int		 wrapmode(int, int);
+int		 wordwrap(int, int);
 int		 linummode(int, int);
 int		 changemode(int, int, char *);
 struct maps_s	*buf_major(struct buffer *);
