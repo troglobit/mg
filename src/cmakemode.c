@@ -2,7 +2,7 @@
 
 /*
  * CMake mode.  Tags the buffer so that syntax highlighting picks the
- * cmake rules.
+ * cmake rules, and RET keeps the indent.
  */
 
 #include <signal.h>
@@ -30,6 +30,12 @@ static struct KEYMAPE (1) cmakemodemap = {
 static int
 cmakemode(int f, int n)
 {
+	/*
+	 * RET keeps the indent, of the commands in an if() or a
+	 * function().  Before the mode is added, see yamlmode().
+	 */
+	if (!buf_hasmode(curbp, "cmake") && ((f & FFARG) == 0 || n > 0))
+		(void)indentmode(FFARG, 1);
 	return (changemode(f, n, "cmake"));
 }
 

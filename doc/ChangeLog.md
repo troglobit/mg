@@ -11,8 +11,8 @@ All relevant changes to the project are documented in this file.
 - `json-mode` and `dts-mode` indent by the braces and brackets on TAB,
   RET and a closing brace.  In `dts-mode` the lines a value goes on
   over are aligned under its first cell or string
-- `m4-mode` and `conf-mode` turn on `auto-indent-mode`, so RET keeps
-  the indent
+- `m4-mode`, `conf-mode` and `cmake-mode` turn on `auto-indent-mode`,
+  so RET keeps the indent
 - A file indented with spaces stays that way.  TAB and RET in the
   modes that indent, and `indent-rigidly`, write spaces when the lines
   around are indented with spaces only, and RET in `auto-indent-mode`
