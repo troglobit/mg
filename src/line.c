@@ -178,6 +178,8 @@ lfree(struct line *lp)
 	for (wp = wheadp; wp != NULL; wp = wp->w_wndp) {
 		if (wp->w_linep == lp)
 			wp->w_linep = lp->l_fp;
+		if (wp->w_wrapline == lp)
+			wp->w_wrapline = NULL;
 		if (wp->w_dotp == lp) {
 			wp->w_dotp = lp->l_fp;
 			wp->w_doto = 0;
@@ -318,6 +320,8 @@ linsert(int n, int c)
 		for (wp = wheadp; wp != NULL; wp = wp->w_wndp) {
 			if (wp->w_linep == lp1)
 				wp->w_linep = lp2;
+			if (wp->w_wrapline == lp1)
+				wp->w_wrapline = lp2;
 			if (wp->w_dotp == lp1)
 				wp->w_dotp = lp2;
 			if (wp->w_markp == lp1)
@@ -351,6 +355,8 @@ linsert(int n, int c)
 			if (wp->w_marko > doto)
 				wp->w_marko += n;
 		}
+		if (wp->w_wrapline == lp1 && wp->w_wrapo > doto)
+			wp->w_wrapo += n;
 	}
 	undo_add_insert(curwp->w_dotp, doto, n);
 	return (TRUE);
@@ -393,6 +399,8 @@ lnewline_at(struct line *lp1, int doto)
 		for (wp = wheadp; wp != NULL; wp = wp->w_wndp) {
 			if (wp->w_linep == lp1)
 				wp->w_linep = lp2;
+			if (wp->w_wrapline == lp1)
+				wp->w_wrapline = lp2;
 			if (wp->w_dotline >= tcurwpdotline &&
 			    wp->w_bufp == curwp->w_bufp)
 				wp->w_dotline++;
@@ -535,6 +543,11 @@ ldelete(RSIZE n, int kflag)
 				if (wp->w_marko < doto)
 					wp->w_marko = doto;
 			}
+			if (wp->w_wrapline == dotp && wp->w_wrapo >= doto) {
+				wp->w_wrapo -= chunk;
+				if (wp->w_wrapo < doto)
+					wp->w_wrapo = doto;
+			}
 		}
 		n -= chunk;
 	}
@@ -587,6 +600,8 @@ ldelnewline(void)
 		for (wp = wheadp; wp != NULL; wp = wp->w_wndp) {
 			if (wp->w_linep == lp2)
 				wp->w_linep = lp1;
+			if (wp->w_wrapline == lp2)
+				wp->w_wrapline = NULL;
 			if (wp->w_dotp == lp2) {
 				wp->w_dotp = lp1;
 				wp->w_doto += lp1->l_used;
@@ -614,6 +629,8 @@ ldelnewline(void)
 	for (wp = wheadp; wp != NULL; wp = wp->w_wndp) {
 		if (wp->w_linep == lp1 || wp->w_linep == lp2)
 			wp->w_linep = lp3;
+		if (wp->w_wrapline == lp1 || wp->w_wrapline == lp2)
+			wp->w_wrapline = NULL;
 		if (wp->w_dotp == lp1)
 			wp->w_dotp = lp3;
 		else if (wp->w_dotp == lp2) {

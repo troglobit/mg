@@ -134,6 +134,12 @@ static int	 vtwrap = 0;
 static int	 vtbot = 0;
 
 /*
+ * The offset vtputl() starts a line at: past zero for the top line of
+ * a window that begins partway into it, see topoff().
+ */
+static int	 vtskip = 0;
+
+/*
  * The gutter of line numbers the window being rendered has left of
  * vtleft, and the number of the line on its top row.
  */
@@ -380,6 +386,73 @@ wraprows(struct line *lp, struct mgwin *wp, int o, int *col)
 }
 
 /*
+ * The offset into the top line of wp that the first row of the
+ * window starts at.  It is past zero when that line has more rows
+ * than fit above dot: the window then starts partway into the line,
+ * at one of its rows.  The offset goes with the line it was set for,
+ * and is fitted to the rows the line has now, after an edit.
+ */
+int
+topoff(struct mgwin *wp)
+{
+	struct line	*lp = wp->w_linep;
+	int	 o = wp->w_wrapo;
+
+	if (wp->w_wrapline != lp || o <= 0 || !wrapped(wp))
+		return (0);
+	return (rowstart(lp, wp, o < llength(lp) ? o : llength(lp)));
+}
+
+/*
+ * The rows of the top line of wp that are above the window.
+ */
+int
+toprows(struct mgwin *wp)
+{
+	struct line	*lp = wp->w_linep;
+	int	 o = wp->w_wrapo;
+
+	if (wp->w_wrapline != lp || o <= 0 || !wrapped(wp))
+		return (0);
+	return (wraprows(lp, wp, o < llength(lp) ? o : llength(lp), NULL) - 1);
+}
+
+/*
+ * Make lp the top line of wp, with the first rows of it above the
+ * window.
+ */
+void
+settop(struct mgwin *wp, struct line *lp, int rows)
+{
+	int	 end, off = 0;
+
+	while (rows-- > 0 && (end = rowend(lp, wp, off)) < llength(lp))
+		off = end;
+	wp->w_linep = wp->w_wrapline = lp;
+	wp->w_wrapo = off;
+}
+
+/*
+ * Whether dot is on one of the rows of wp, as framed now.
+ */
+int
+dotshown(struct mgwin *wp)
+{
+	struct line	*lp;
+	int	 row;
+
+	row = -toprows(wp);
+	for (lp = wp->w_linep; lp != wp->w_dotp; lp = lforw(lp)) {
+		if (lp == wp->w_bufp->b_headp || row >= wp->w_ntrows)
+			return (0);
+		row += linerows(lp, wp);
+	}
+	if (wrapped(wp))
+		row += wraprows(lp, wp, wp->w_doto, NULL) - 1;
+	return (row >= 0 && row < wp->w_ntrows);
+}
+
+/*
  * The rows a line takes in wp: one, unless the window wraps and the
  * line is wider than it is, and none when it is folded away.
  */
@@ -394,22 +467,6 @@ linerows(struct line *lp, struct mgwin *wp)
 }
 
 /*
- * The line drawn on row of wp, counted from 0 at the top, or the last
- * line in the window when the text ends above that row.
- */
-struct line *
-winrowline(struct mgwin *wp, int row)
-{
-	struct line	*lp;
-
-	lp = wp->w_linep;
-	while (lforw(lp) != wp->w_bufp->b_headp &&
-	    (row -= linerows(lp, wp)) >= 0)
-		lp = lforw(lp);
-	return (lp);
-}
-
-/*
  * The text drawn at row and col of the screen, a spot in wp: the line
  * through lpp and its offset as the result.  Below the text that is
  * the end of the last line.
@@ -420,7 +477,7 @@ winpos(struct mgwin *wp, int row, int col, struct line **lpp)
 	struct line	*lp = wp->w_linep;
 	int	 i, off, r;
 
-	row -= wp->w_toprow;
+	row -= wp->w_toprow - toprows(wp);
 	while (lforw(lp) != wp->w_bufp->b_headp &&
 	    row >= (r = linerows(lp, wp))) {
 		row -= r;
@@ -441,26 +498,6 @@ winpos(struct mgwin *wp, int row, int col, struct line **lpp)
 	    row--)
 		off = i;
 	return (row > 0 ? llength(lp) : rowbyte(lp, wp, off, col));
-}
-
-/*
- * Whether target starts on one of the rows of wp, as framed now.
- */
-int
-winshows(struct mgwin *wp, struct line *target)
-{
-	struct line	*lp;
-	int		 row;
-
-	for (lp = wp->w_linep, row = 0; row < wp->w_ntrows;
-	    lp = lforw(lp)) {
-		if (lp == target)
-			return (1);
-		if (lp == wp->w_bufp->b_headp)
-			break;
-		row += linerows(lp, wp);
-	}
-	return (0);
 }
 
 /*
@@ -1196,8 +1233,9 @@ vtputl(struct line *lp, struct mgwin *wp, int s, int e)
 	attr = synline(lp);
 	match = matchline(lp, wp);
 	/* with word wrap a row ends before the edge, where rowend() says */
-	next = vtwrap && wordwrapped(wp) ? rowend(lp, wp, 0) : llength(lp);
-	for (i = 0; i < llength(lp); ++i) {
+	next = vtwrap && wordwrapped(wp) ? rowend(lp, wp, vtskip) :
+	    llength(lp);
+	for (i = vtskip; i < llength(lp); ++i) {
 		if (i == next) {
 			vtattr = 0;
 			while (vtcol < vtedge())
@@ -1366,12 +1404,16 @@ update(int modelinecolor)
 		if (wp->w_rflag == 0)
 			continue;
 
+		/* the offset into the top line is of that line only */
+		if (wp->w_wrapline != wp->w_linep)
+			wp->w_wrapline = NULL;
+
 		/* the top line is one that shows */
 		while (lhidden(wp->w_linep) &&
 		    lback(wp->w_linep) != wp->w_bufp->b_headp)
 			wp->w_linep = lback(wp->w_linep);
 
-		if ((wp->w_rflag & WFFRAME) == 0 && winshows(wp, wp->w_dotp))
+		if ((wp->w_rflag & WFFRAME) == 0 && dotshown(wp))
 			goto out;
 		/*
 		 * Put the middle-line in place.
@@ -1392,12 +1434,21 @@ update(int modelinecolor)
 		 * Find the line.
 		 */
 		lp = wp->w_dotp;
+		if (wrapped(wp))
+			i -= wraprows(lp, wp, wp->w_doto, NULL) - 1;
 		while ((i > 0 || lhidden(lp)) &&
 		    lback(lp) != wp->w_bufp->b_headp) {
 			lp = lback(lp);
 			i -= linerows(lp, wp);
 		}
-		wp->w_linep = lp;
+		/*
+		 * A top line with more rows than there is room for
+		 * pushes dot down.  When that is off the window, the
+		 * rows too many go above it instead.
+		 */
+		settop(wp, lp, 0);
+		if (i < 0 && !dotshown(wp))
+			settop(wp, lp, -i);
 		wp->w_rflag |= WFFULL;	/* Force full.		 */
 	out:
 		lp = wp->w_linep;	/* Try reduced update.	 */
@@ -1420,6 +1471,7 @@ update(int modelinecolor)
 			hlsetup(wp);
 			synsetup(wp);
 			ln = vttopln;
+			vtskip = topoff(wp);
 			while (i < wp->w_toprow + wp->w_ntrows) {
 				for (; lhidden(lp); lp = lforw(lp))
 					ln++;
@@ -1433,6 +1485,7 @@ update(int modelinecolor)
 					lp = lforw(lp);
 					ln++;
 				}
+				vtskip = 0;
 				vteeol();
 				/* a wrapped line took the rows under it too */
 				while (++i <= vtrow) {
@@ -1447,7 +1500,7 @@ update(int modelinecolor)
 		wp->w_frame = 0;
 	}
 	lp = curwp->w_linep;	/* Cursor location. */
-	currow = curwp->w_toprow;
+	currow = curwp->w_toprow - toprows(curwp);
 	while (lp != curwp->w_dotp) {
 		currow += linerows(lp, curwp);
 		lp = lforw(lp);

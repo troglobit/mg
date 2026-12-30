@@ -217,6 +217,7 @@ new_window(struct buffer *bp)
 	wp->w_rflag = 0;
 	wp->w_frame = 0;
 	wp->w_wrapline = NULL;
+	wp->w_wrapo = 0;
 	wp->w_dotline = wp->w_markline = 1;
 	wp->w_leftcol = 0;
 	wp->w_ntcols = ncol;
@@ -300,13 +301,16 @@ int
 movetowinline(int f, int n)
 {
 	struct line	*lp, *fw, *bw, *hp = curbp->b_headp;
-	int	 d;
+	int	 d, off;
 
 	if (!(f & FFARG))
 		n = curwp->w_ntrows / 2;
 	else if (n < 0 && (n += curwp->w_ntrows) < 0)
 		n = 0;
-	lp = winrowline(curwp, n);
+	/* the row of a wrapped line, and the start of any other */
+	off = winpos(curwp, curwp->w_toprow + n, 0, &lp);
+	if (linerows(lp, curwp) == 1)
+		off = 0;
 
 	/* walk both ways from dot to keep the line number */
 	fw = bw = curwp->w_dotp;
@@ -318,7 +322,7 @@ movetowinline(int f, int n)
 	}
 	curwp->w_dotline += fw == lp ? d : -d;
 	curwp->w_dotp = lp;
-	curwp->w_doto = 0;
+	curwp->w_doto = off;
 	curwp->w_rflag |= WFMOVE;
 	return (TRUE);
 }

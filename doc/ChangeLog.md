@@ -36,6 +36,9 @@ All relevant changes to the project are documented in this file.
   line before
 - Fix #63: `)`, `]` and `}` could not be typed at a prompt, as in
   `query-replace`, without `C-q` first
+- A line that wraps onto more rows than the window has can be
+  scrolled through, and the cursor stays in the window when it moves
+  in one.  Only the first rows of such a line could be shown before
 
 
 [v5.0][] - 2026-12-21

@@ -341,14 +341,15 @@ getgoal(struct line *dlp)
  * The "2" is the window overlap (this is the default
  * value from ITS EMACS). Because the top line in
  * the window is zapped, we have to do a hard
- * update and get it back.  A wrapped line taller
- * than what is left to scroll stays on screen.
+ * update and get it back.  A wrapped line with more
+ * rows than are left to scroll starts at the top, and
+ * scrolling on goes through its rows.
  */
 int
 forwpage(int f, int n)
 {
 	struct line  *lp;
-	int	      rows;
+	int	      rows, top;
 
 	if (!(f & FFARG)) {
 		n = curwp->w_ntrows - 2;	/* Default scroll.	 */
@@ -358,11 +359,17 @@ forwpage(int f, int n)
 		return (backpage(f | FFRAND, -n));
 
 	lp = curwp->w_linep;
+	top = toprows(curwp);
 	while (n > 0) {
-		rows = linerows(lp, curwp);
-		if (rows > n && lp != curwp->w_linep)
+		rows = linerows(lp, curwp) - top;
+		if (rows > n) {
+			/* the top line goes on: more of its rows go above */
+			if (lp == curwp->w_linep)
+				top += n;
 			break;
+		}
 		n -= rows;
+		top = 0;
 		do {
 			lp = lforw(lp);
 		} while (lhidden(lp));
@@ -371,11 +378,11 @@ forwpage(int f, int n)
 			return(TRUE);
 		}
 	}
-	curwp->w_linep = lp;
+	settop(curwp, lp, top);
 	curwp->w_rflag |= WFFULL;
 
 	/* if in current window, don't move dot */
-	if (winshows(curwp, curwp->w_dotp))
+	if (dotshown(curwp))
 		return (TRUE);
 
 	/* Advance the dot the slow way, for line nos */
@@ -383,7 +390,7 @@ forwpage(int f, int n)
 		curwp->w_dotp = lforw(curwp->w_dotp);
 		curwp->w_dotline++;
 	}
-	curwp->w_doto = 0;
+	curwp->w_doto = topoff(curwp);
 	return (TRUE);
 }
 
@@ -399,7 +406,7 @@ int
 backpage(int f, int n)
 {
 	struct line  *lp;
-	int	      rows;
+	int	      rows, top, was;
 
 	if (!(f & FFARG)) {
 		n = curwp->w_ntrows - 2;	/* Default scroll.	 */
@@ -409,21 +416,29 @@ backpage(int f, int n)
 		return (forwpage(f | FFRAND, -n));
 
 	lp = curwp->w_linep;
-	while (n > 0 && lback(lp) != curbp->b_headp) {
+	/* first the rows of the top line that are above the window */
+	was = top = toprows(curwp);
+	rows = top < n ? top : n;
+	top -= rows;
+	n -= rows;
+	while (n > 0 && top == 0 && lback(lp) != curbp->b_headp) {
 		rows = linerows(lback(lp), curwp);
 		if (rows > n && lp != curwp->w_linep)
 			break;
 		lp = lback(lp);
+		/* of a line with more rows than that, the last ones */
+		if (rows > n)
+			top = rows - n;
 		n -= rows;
 	}
-	if (lp == curwp->w_linep)
+	if (lp == curwp->w_linep && top == was)
 		(void)dobeep_msg("Beginning of buffer");
 
-	curwp->w_linep = lp;
+	settop(curwp, lp, top);
 	curwp->w_rflag |= WFFULL;
 
 	/* if in current window, don't move dot */
-	if (winshows(curwp, curwp->w_dotp))
+	if (dotshown(curwp))
 		return (TRUE);
 
 	/* else to the bottom row */

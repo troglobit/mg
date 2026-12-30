@@ -333,7 +333,8 @@ struct mgwin {
 	int		 w_frame;	/* #lines to reframe by.	*/
 	char		 w_rflag;	/* Redisplay Flags.		*/
 	char		 w_flag;	/* Flags.			*/
-	struct line	*w_wrapline;
+	struct line	*w_wrapline;	/* top line, when begun at ...	*/
+	int		 w_wrapo;	/* ... this offset, a row of it	*/
 	int		 w_dotline;	/* current line number of dot	*/
 	int		 w_markline;	/* current line number of mark	*/
 	int		 w_markact;	/* mark active, region is shown	*/
@@ -669,13 +670,15 @@ typedef int	(*matchfn)(struct line *, int, int *, int *);
 void		 searchhl(matchfn, struct line *, int, int);
 int		 searchhltoggle(int, int);
 int		 linerows(struct line *, struct mgwin *);
+int		 topoff(struct mgwin *);
+int		 toprows(struct mgwin *);
+void		 settop(struct mgwin *, struct line *, int);
+int		 dotshown(struct mgwin *);
 int		 rowend(struct line *, struct mgwin *, int);
 int		 rowstart(struct line *, struct mgwin *, int);
 int		 rowcol(struct line *, struct mgwin *, int, int);
 int		 rowbyte(struct line *, struct mgwin *, int, int);
-struct line	*winrowline(struct mgwin *, int);
 int		 winpos(struct mgwin *, int, int, struct line **);
-int		 winshows(struct mgwin *, struct line *);
 
 /* echo.c X */
 void		 eerase(void);
