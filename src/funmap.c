@@ -55,6 +55,8 @@ static struct funmap functnames[] = {
 	{visbol, "beginning-of-visual-line", 1, NULL},
 	{viseol, "end-of-visual-line", 1, NULL},
 	{viskill, "kill-visual-line", 1, NULL},
+	{visforw, "next-visual-line", 1, NULL},
+	{visback, "previous-visual-line", 1, NULL},
 	{indentmode, "auto-indent-mode", 0, NULL},
 #ifdef ENABLE_AUTOREVERT
 	{autorevertmode, "auto-revert-mode", 0, NULL},

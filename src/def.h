@@ -164,6 +164,7 @@ typedef int	(*PF)(int, int);	/* generally useful type */
 #define CFRECENTER 0x0100	/* Last command was recenter-top-bottom */
 #define CFWINLINE 0x0200	/* Last command was move-to-window-line-top-bottom */
 #define CFDABBREV 0x0400	/* Last command was dabbrev-expand */
+#define CFVISCN	0x0800		/* Last command moved by rows	 */
 
 /*
  * File I/O.
@@ -1191,6 +1192,8 @@ int		 visuallinemode(int, int);
 int		 visbol(int, int);
 int		 viseol(int, int);
 int		 viskill(int, int);
+int		 visforw(int, int);
+int		 visback(int, int);
 PF		 visualremap(PF);
 int		 linummode(int, int);
 int		 changemode(int, int, char *);

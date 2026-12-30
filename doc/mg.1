@@ -2137,6 +2137,11 @@ Bound to C-x `, M-g n and M-g M-n.
 Move forward
 .Va n
 lines.
+.It Ic next-visual-line
+Move the cursor down a row of the screen: to the next row of a line
+that continues over several, then on to the line below.
+What C-n and the Down arrow run in
+.Ic visual-line-mode .
 .It Ic no-tab-mode
 Toggle notab mode.
 In this mode, spaces are inserted rather than tabs.
@@ -2314,6 +2319,11 @@ Bound to M-g p and M-g M-p.
 Move backwards
 .Va n
 lines.
+.It Ic previous-visual-line
+Move the cursor up a row of the screen, see
+.Ic next-visual-line .
+What C-p and the Up arrow run in
+.Ic visual-line-mode .
 .It Ic previous-window
 This command makes the previous (up the screen) window the
 current window.
@@ -2942,9 +2952,13 @@ The keys for a line work on a row instead, on whatever keys they are
 bound to: C-a runs
 .Ic beginning-of-visual-line ,
 C-e
-.Ic end-of-visual-line
-and C-k
-.Ic kill-visual-line .
+.Ic end-of-visual-line ,
+C-k
+.Ic kill-visual-line ,
+and C-n and C-p, with the arrow keys,
+.Ic next-visual-line
+and
+.Ic previous-visual-line .
 Nothing is changed in the file, unlike with
 .Ic auto-fill-mode .
 The mode belongs to the buffer.
