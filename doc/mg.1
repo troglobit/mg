@@ -2117,6 +2117,9 @@ lines.
 .It Ic no-tab-mode
 Toggle notab mode.
 In this mode, spaces are inserted rather than tabs.
+Without it the commands that indent a line write tabs, unless the
+lines around it are indented with spaces only: the nearest line with
+an indent of a tab stop or more decides.
 This can be set globally with
 .Ic set-default-mode .
 Naming it in the startup file does the same, since there is no buffer

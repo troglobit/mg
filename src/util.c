@@ -705,10 +705,40 @@ indentinsert(PF fn)
 	return (s);
 }
 
+/* How many lines each way to look for how the text is indented */
+#define INDENT_LOOK	100
+
+/*
+ * Whether the text around dot is indented with spaces where a tab
+ * fits.  The nearest line with an indent of a tab stop or more tells:
+ * the lines above first, then the ones below.  A narrower indent is
+ * spaces in either style.
+ */
+static int
+spaceindented(void)
+{
+	struct line	*lp;
+	int	 back, i, n;
+
+	for (back = 1; back >= 0; back--) {
+		lp = curwp->w_dotp;
+		for (n = 0; n < INDENT_LOOK; n++) {
+			lp = back ? lback(lp) : lforw(lp);
+			if (lp == curbp->b_headp)
+				break;
+			if (lineindent(lp, &i) >= curbp->b_tabw &&
+			    i < llength(lp))
+				return (memchr(ltext(lp), '\t', i) == NULL);
+		}
+	}
+	return (FALSE);
+}
+
 /*
  * Indent the current line. Delete existing leading whitespace,
- * and use tabs/spaces to achieve correct indentation. Try
- * to leave dot where it started.
+ * and use tabs/spaces to achieve correct indentation: spaces only
+ * where the lines around it are indented that way. Try to leave
+ * dot where it started.
  */
 int
 indent(int f, int n)
@@ -727,7 +757,9 @@ indent(int f, int n)
 	/* insert appropriate whitespace */
 	soff = curwp->w_doto;
 	(void)gotobol(FFRAND, 1);
-	if ( doindent(n) == FALSE)
+	/* below a tab stop, and in no-tab-mode, it is spaces anyway */
+	if ((n >= curbp->b_tabw && (curbp->b_flag & BFNOTAB) == 0 &&
+	    spaceindented() ? linsert(n, ' ') : doindent(n)) == FALSE)
 		return (FALSE);
 
 	/* soff is a byte offset; forwchar() counts characters */

@@ -13,9 +13,11 @@ All relevant changes to the project are documented in this file.
   over are aligned under its first cell or string
 - `m4-mode` and `conf-mode` turn on `auto-indent-mode`, so RET keeps
   the indent
-- RET in `auto-indent-mode`, and `newline-and-indent`, write the new
-  indent in the tabs and spaces of the line before.  They used to
-  write tabs where one fits, also in a file indented with spaces
+- A file indented with spaces stays that way.  TAB and RET in the
+  modes that indent, and `indent-rigidly`, write spaces when the lines
+  around are indented with spaces only, and RET in `auto-indent-mode`
+  copies the indent of the line before.  They used to write a tab
+  where one fits
 
 ### Fixes
 
